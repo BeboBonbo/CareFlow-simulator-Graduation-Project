@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Active Case - CareFlow Simulator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <link rel="stylesheet" href="shared.css" />
+  <style>
+    body { background: var(--gray-100); height: 100vh; overflow: hidden; }
+    .case-nav {
+      height: 60px; background: var(--blue-900); color: white;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 20px;
+    }
+    .case-nav-title { font-weight: 600; font-size: 16px; display: flex; align-items: center; gap: 12px; }
+    .case-layout { display: grid; grid-template-columns: 300px 1fr 380px; height: calc(100vh - 60px); }
+    .panel { background: white; border-right: 1px solid var(--gray-200); display: flex; flex-direction: column; overflow: hidden; }
+    .panel:last-child { border-right: none; }
+    .panel-header {
+      padding: 16px 20px; background: var(--gray-50); border-bottom: 1px solid var(--gray-200);
+      font-weight: 600; font-size: 14px; color: var(--gray-800);
+      display: flex; align-items: center; gap: 8px;
+    }
+    .panel-body { flex: 1; overflow-y: auto; padding: 20px; }
+    .patient-avatar {
+      width: 80px; height: 80px; border-radius: 50%; background: var(--blue-100);
+      display: flex; align-items: center; justify-content: center; font-size: 32px; margin: 0 auto 16px;
+    }
+    .data-group { margin-bottom: 16px; }
+    .data-label { font-size: 11px; color: var(--gray-400); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+    .data-val { font-size: 14px; color: var(--gray-800); font-weight: 500; }
+    .sim-tabs { display: flex; border-bottom: 1px solid var(--gray-200); background: var(--gray-50); }
+    .sim-tab { padding: 12px 20px; font-size: 13px; font-weight: 500; color: var(--gray-600); cursor: pointer; border-bottom: 2px solid transparent; }
+    .sim-tab.active { color: var(--blue-600); border-bottom-color: var(--blue-600); background: white; }
+    .sim-form-box { border: 1px solid var(--gray-200); border-radius: 12px; padding: 24px; margin-bottom: 24px; }
+
+    /* ── AI Decision Panel ───────────────────────────────────────────────── */
+    .ai-messages { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+    .chat-msg { display: flex; gap: 10px; }
+    .msg-icon {
+      width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center; font-size: 16px;
+    }
+    .msg-ai .msg-icon { background: var(--blue-100); color: var(--blue-600); }
+    .msg-system .msg-icon { background: #fef3c7; color: #d97706; }
+    .msg-result .msg-icon { background: var(--green-100,#dcfce7); color: #16a34a; }
+    .msg-danger .msg-icon { background: #fee2e2; color: #dc2626; }
+    .msg-bubble {
+      background: var(--gray-100); padding: 12px 16px; border-radius: 2px 16px 16px 16px;
+      font-size: 13px; color: var(--gray-800); line-height: 1.55; flex: 1;
+    }
+    .msg-ai .msg-bubble { background: var(--blue-50); border: 1px solid var(--blue-100); }
+    .msg-system .msg-bubble { background: #fffbeb; border: 1px solid #fde68a; }
+
+    /* Result card inside bubble */
+    .result-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 12px; border-radius: 100px; font-weight: 600; font-size: 13px; margin-bottom: 10px;
+    }
+    .badge-correct  { background: #dcfce7; color: #16a34a; }
+    .badge-acceptable { background: #fef9c3; color: #a16207; }
+    .badge-dangerous { background: #fee2e2; color: #dc2626; }
+
+    .score-ring { text-align: center; margin: 12px 0; }
+    .score-num { font-size: 36px; font-weight: 700; color: var(--blue-600); }
+    .score-label { font-size: 12px; color: var(--gray-500); }
+
+    .conf-bar { margin-bottom: 8px; }
+    .conf-bar-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--gray-600); margin-bottom: 3px; }
+    .conf-track { height: 6px; background: var(--gray-200); border-radius: 100px; overflow: hidden; }
+    .conf-fill { height: 100%; border-radius: 100px; transition: width 0.8s ease; }
+    .conf-correct   { background: #16a34a; }
+    .conf-acceptable { background: #ca8a04; }
+    .conf-dangerous  { background: #dc2626; }
+
+    .warn-list { margin: 8px 0; padding-left: 0; list-style: none; }
+    .warn-list li { padding: 5px 8px; background: #fff7ed; border-left: 3px solid #f97316;
+                    border-radius: 0 6px 6px 0; margin-bottom: 5px; font-size: 12px; color: #7c2d12; }
+
+    /* Decision form */
+    .ai-decision-form { padding: 16px; border-top: 1px solid var(--gray-200); background: var(--gray-50); }
+    .ai-decision-form label { font-size: 12px; color: var(--gray-600); font-weight: 500; display: block; margin-bottom: 6px; }
+    .ai-decision-form select, .ai-decision-form input {
+      width: 100%; padding: 8px 12px; border: 1px solid var(--gray-200); border-radius: 8px;
+      font-size: 13px; font-family: inherit; margin-bottom: 10px; box-sizing: border-box;
+    }
+    .ai-evaluate-btn {
+      width: 100%; padding: 10px; background: var(--blue-600); color: white;
+      border: none; border-radius: 8px; font-size: 14px; font-weight: 600;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+      transition: background 0.2s;
+    }
+    .ai-evaluate-btn:hover { background: var(--blue-700, #1d4ed8); }
+    .ai-evaluate-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    /* Loading dots */
+    .typing-dots { display: flex; gap: 4px; align-items: center; padding: 8px 0; }
+    .typing-dots span {
+      width: 7px; height: 7px; border-radius: 50%; background: var(--blue-400);
+      animation: bounce 1.2s infinite;
+    }
+    .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes bounce { 0%,80%,100% { transform: scale(0.8); opacity:.5; } 40% { transform: scale(1.3); opacity:1; } }
+  </style>
+</head>
+<body>
+
+  <nav class="case-nav">
+    <div class="case-nav-title">
+      <a href="cases.html" style="color: white; text-decoration: none;"><i class="ph ph-x"></i></a>
+      Case #C-1088 — Chest Pain &amp; Shortness of Breath
+    </div>
+    <div style="display: flex; align-items: center; gap: 16px;">
+      <div style="font-family: monospace; font-size: 18px;" id="caseTimer">04:23</div>
+      <a href="case-results.html" class="btn btn-primary btn-sm" style="background: white; color: var(--blue-900);">Submit Case</a>
+    </div>
+  </nav>
+
+  <div class="case-layout">
+
+    <!-- LEFT: Patient Chart -->
+    <div class="panel">
+      <div class="panel-header"><i class="ph ph-user"></i> Patient Chart</div>
+      <div class="panel-body">
+        <div class="patient-avatar">👨🏼‍🦳</div>
+        <h2 style="text-align: center; font-size: 18px; margin-bottom: 24px;">Johnathan Doe</h2>
+
+        <div class="data-group">
+          <div class="data-label">DOB &amp; Age</div>
+          <div class="data-val">May 14, 1968 (55 y/o)</div>
+        </div>
+        <div class="data-group">
+          <div class="data-label">Chief Complaint</div>
+          <div class="data-val" style="font-weight:400;">Chest pain + shortness of breath × 2 hrs. Diaphoretic on arrival.</div>
+        </div>
+        <div class="data-group">
+          <div class="data-label">Vital Signs</div>
+          <div class="data-val">
+            HR: <strong id="vhr">120</strong> bpm &nbsp;|&nbsp;
+            BP: <strong id="vbp">90/60</strong> mmHg<br>
+            SpO₂: <strong id="vspo2">91</strong>% &nbsp;|&nbsp;
+            Temp: <strong id="vtemp">37.2</strong>°C
+          </div>
+        </div>
+        <div class="data-group" style="background: #fef2f2; padding:12px; border-radius:8px; border:1px solid #fecaca;">
+          <div class="data-label" style="color:#dc2626;">Medical History</div>
+          <div class="data-val" style="color:#7f1d1d;">Hypertension (10 yr), smoker 20 pack-yr</div>
+        </div>
+        <div class="data-group">
+          <div class="data-label">Symptoms</div>
+          <div class="data-val" style="font-weight:400;">Chest pain · Shortness of breath · Sweating · Palpitations</div>
+        </div>
+
+        <hr style="border:none;border-top:1px solid var(--gray-200);margin:20px 0;">
+
+        <div class="data-group">
+          <div class="data-label">Allergies</div>
+          <div class="data-val" style="color:#dc2626;">Penicillin (Severe)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CENTER: Clinical Workflow -->
+    <div class="panel">
+      <div class="sim-tabs">
+        <div class="sim-tab">Registration</div>
+        <div class="sim-tab active">EHR / Orders</div>
+        <div class="sim-tab">Lab (LIS)</div>
+        <div class="sim-tab">Billing</div>
+      </div>
+
+      <div class="panel-body" style="background: var(--gray-50);">
+        <h2 style="font-size:20px;margin-bottom:24px;">Emergency Order Entry (CPOE)</h2>
+
+        <div class="sim-form-box" style="background:white;">
+          <h3 style="font-size:16px;margin-bottom:16px;border-bottom:1px solid var(--gray-100);padding-bottom:8px;">Patient Assessment</h3>
+
+          <div class="form-group">
+            <label class="form-label">Presenting Diagnosis</label>
+            <select class="form-select" id="selDiagnosis">
+              <option value="acute MI">Acute Myocardial Infarction (STEMI)</option>
+              <option value="heart failure exacerbation">Heart Failure Exacerbation</option>
+              <option value="pulmonary embolism">Pulmonary Embolism</option>
+              <option value="pneumonia">Pneumonia</option>
+              <option value="sepsis">Sepsis</option>
+              <option value="anaphylaxis">Anaphylaxis</option>
+              <option value="stroke">Stroke</option>
+              <option value="hypertensive crisis">Hypertensive Crisis</option>
+              <option value="diabetic ketoacidosis">Diabetic Ketoacidosis</option>
+              <option value="meningitis">Meningitis</option>
+              <option value="appendicitis">Appendicitis</option>
+              <option value="gastroenteritis">Gastroenteritis</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Physician Notes / Orders</label>
+            <textarea class="form-textarea" placeholder="Enter clinical findings and orders..." style="min-height:80px;"></textarea>
+          </div>
+
+          <button class="btn btn-primary" style="width:100%;justify-content:center;">Submit Orders to LIS</button>
+        </div>
+
+        <div class="sim-form-box" style="background:white;">
+          <h3 style="font-size:16px;margin-bottom:4px;">⚠️ Critical Vitals Alert</h3>
+          <p style="font-size:13px;color:var(--gray-600);margin-bottom:16px;">System has flagged abnormal vital signs. AI evaluation is available in the right panel.</p>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div style="background:#fef2f2;border:1px solid #fecaca;padding:12px;border-radius:8px;text-align:center;">
+              <div style="font-size:24px;font-weight:700;color:#dc2626;">120 bpm</div>
+              <div style="font-size:11px;color:#7f1d1d;text-transform:uppercase;">Heart Rate ↑</div>
+            </div>
+            <div style="background:#fef2f2;border:1px solid #fecaca;padding:12px;border-radius:8px;text-align:center;">
+              <div style="font-size:24px;font-weight:700;color:#dc2626;">90/60</div>
+              <div style="font-size:11px;color:#7f1d1d;text-transform:uppercase;">BP Critically Low ↓</div>
+            </div>
+            <div style="background:#fef2f2;border:1px solid #fecaca;padding:12px;border-radius:8px;text-align:center;">
+              <div style="font-size:24px;font-weight:700;color:#dc2626;">91%</div>
+              <div style="font-size:11px;color:#7f1d1d;text-transform:uppercase;">SpO₂ Low ↓</div>
+            </div>
+            <div style="background:#fef9c3;border:1px solid #fde68a;padding:12px;border-radius:8px;text-align:center;">
+              <div style="font-size:24px;font-weight:700;color:#a16207;">37.2°C</div>
+              <div style="font-size:11px;color:#78350f;text-transform:uppercase;">Temp Normal</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: AI Decision Evaluator -->
+    <div class="panel">
+      <div class="panel-header">
+        <i class="ph ph-robot"></i> AI Decision Evaluator
+        <span id="aiStatusDot" style="margin-left:auto;width:8px;height:8px;border-radius:50%;background:#6b7280;" title="Checking AI..."></span>
+      </div>
+
+      <div class="ai-messages" id="aiMessages">
+        <div class="chat-msg msg-ai">
+          <div class="msg-icon"><i class="ph ph-robot"></i></div>
+          <div class="msg-bubble">
+            Hello! I am your <strong>AI Clinical Mentor</strong>. Select a diagnosis and your management decision below, then click <em>Evaluate Decision</em> to receive instant feedback powered by machine learning.
+          </div>
+        </div>
+        <div class="chat-msg msg-system">
+          <div class="msg-icon"><i class="ph ph-warning"></i></div>
+          <div class="msg-bubble">
+            <strong>Case Alert:</strong> This patient has critically low BP (90/60) and elevated HR (120 bpm). Consider the haemodynamic instability when choosing your management approach.
+          </div>
+        </div>
+      </div>
+
+      <!-- Decision entry form -->
+      <div class="ai-decision-form">
+        <label>Your Management Decision</label>
+        <select id="selDecision">
+          <option value="administer aspirin, ECG, call cardiology">Administer aspirin, ECG, call cardiology</option>
+          <option value="give painkiller only">Give painkiller only</option>
+          <option value="order ECG and monitor">Order ECG and monitor</option>
+          <option value="IV fluids and watchful waiting">IV fluids + watchful waiting</option>
+          <option value="discharge patient">Discharge patient</option>
+          <option value="request lab workup including CBC and CMP">Request lab workup (CBC + CMP)</option>
+          <option value="IV diuretics, oxygen, fluid restriction">IV diuretics, oxygen, fluid restriction</option>
+          <option value="administer anticoagulants, CT angiography">Anticoagulants + CT angiography</option>
+          <option value="blood cultures, broad-spectrum antibiotics, IV fluids">Blood cultures + antibiotics + IV fluids</option>
+          <option value="no intervention needed">No intervention needed</option>
+          <option value="ignore abnormal vitals">Ignore abnormal vitals</option>
+          <option value="consult specialist without immediate treatment">Consult specialist (no immediate Rx)</option>
+          <option value="monitor and reassess in 2 hours">Monitor + reassess in 2 hrs</option>
+          <option value="administer oxygen and monitor vitals">O₂ + monitor vitals</option>
+          <option value="start antibiotics empirically">Start antibiotics empirically</option>
+          <option value="epinephrine IM, airway management, steroids">Epinephrine IM + airway + steroids</option>
+          <option value="CT head, tPA if eligible, neurology consult">CT head + tPA if eligible + neurology</option>
+          <option value="IV antihypertensives, monitor BP, ECG">IV antihypertensives + monitor BP + ECG</option>
+          <option value="NPO, surgical consult, IV fluids">NPO + surgical consult + IV fluids</option>
+          <option value="lumbar puncture, IV antibiotics, isolation">LP + IV antibiotics + isolation</option>
+          <option value="oral rehydration, antiemetics, monitor hydration">Oral rehydration + antiemetics</option>
+          <option value="IV insulin, fluids, electrolyte monitoring">IV insulin + fluids + electrolytes</option>
+          <option value="pain management and observation">Pain management + observation</option>
+          <option value="delay treatment, reassess tomorrow">Delay treatment — reassess tomorrow</option>
+          <option value="supportive care only">Supportive care only</option>
+          <option value="prescribe oral antibiotics for sepsis">Oral antibiotics for sepsis</option>
+        </select>
+
+        <button class="ai-evaluate-btn" id="evaluateBtn" onclick="evaluateDecision()">
+          <i class="ph ph-brain"></i> Evaluate My Decision
+        </button>
+      </div>
+    </div>
+
+  </div><!-- .case-layout -->
+
+<script src="app.js"></script>
+<script>
+// ─────────────────────────────────────────────────────────────────────────────
+// CareFlow AI Integration — active-case.html
+// Calls POST /api/ai/evaluate and renders the result in the AI panel.
+// ─────────────────────────────────────────────────────────────────────────────
+
+const AI_BASE = 'http://127.0.0.1:5000/api/ai';
+
+// Patient data bound to this case (matches the chart on the left)
+const CASE_DATA = {
+  symptoms:           ['chest pain', 'shortness of breath', 'sweating', 'palpitations'],
+  heart_rate:         120,
+  blood_pressure:     '90/60',
+  temperature:        37.2,
+  oxygen_saturation:  91,
+  history:            'hypertension',
+};
+
+// ── Status indicator ─────────────────────────────────────────────────────────
+async function checkAIStatus() {
+  const dot = document.getElementById('aiStatusDot');
+  try {
+    const res = await fetch(`${AI_BASE}/model/status`, { signal: AbortSignal.timeout(3000) });
+    if (res.ok) {
+      dot.style.background = '#16a34a';
+      dot.title = 'AI engine ready';
+    } else {
+      dot.style.background = '#f97316';
+      dot.title = 'AI engine degraded';
+    }
+  } catch {
+    dot.style.background = '#dc2626';
+    dot.title = 'AI engine offline — check Flask server';
+  }
+}
+
+// ── Render helpers ───────────────────────────────────────────────────────────
+function appendMessage(html, cls = 'msg-ai', icon = 'ph-robot') {
+  const wrap = document.getElementById('aiMessages');
+  wrap.insertAdjacentHTML('beforeend', `
+    <div class="chat-msg ${cls}">
+      <div class="msg-icon"><i class="ph ${icon}"></i></div>
+      <div class="msg-bubble">${html}</div>
+    </div>`);
+  wrap.scrollTop = wrap.scrollHeight;
+}
+
+function appendTyping() {
+  const wrap = document.getElementById('aiMessages');
+  const id = 'typing_' + Date.now();
+  wrap.insertAdjacentHTML('beforeend', `
+    <div class="chat-msg msg-ai" id="${id}">
+      <div class="msg-icon"><i class="ph ph-robot"></i></div>
+      <div class="msg-bubble"><div class="typing-dots"><span></span><span></span><span></span></div></div>
+    </div>`);
+  wrap.scrollTop = wrap.scrollHeight;
+  return id;
+}
+
+function removeTyping(id) {
+  document.getElementById(id)?.remove();
+}
+
+function confidenceBars(conf) {
+  const order = ['correct', 'acceptable', 'dangerous'];
+  return order.map(cls => `
+    <div class="conf-bar">
+      <div class="conf-bar-label"><span>${cls.charAt(0).toUpperCase()+cls.slice(1)}</span><span>${(conf[cls]*100).toFixed(0)}%</span></div>
+      <div class="conf-track"><div class="conf-fill conf-${cls}" style="width:${(conf[cls]*100).toFixed(0)}%"></div></div>
+    </div>`).join('');
+}
+
+function buildResultCard(data) {
+  const cls   = data.classification;
+  const badge = `badge-${cls}`;
+  const icons = { correct:'✅', acceptable:'⚠️', dangerous:'🚨' };
+
+  const warnings = (data.details?.vital_warnings || []).map(w => `<li>${w}</li>`).join('');
+  const hint    = data.details?.clinical_hint || '';
+  const flags   = (data.details?.risk_flags || []).map(f => `<li>${f}</li>`).join('');
+
+  return `
+    <div>
+      <div class="result-badge ${badge}">${icons[cls]} ${cls.toUpperCase()}</div>
+      <div class="score-ring">
+        <div class="score-num">${data.score}</div>
+        <div class="score-label">Performance Score &nbsp;|&nbsp; ${data.score_band}</div>
+      </div>
+
+      <p style="font-size:13px;color:var(--gray-700);margin-bottom:12px;">${data.feedback}</p>
+
+      ${warnings ? `<div style="font-size:12px;font-weight:600;color:#ea580c;margin-bottom:4px;">⚠ Vital Warnings</div><ul class="warn-list">${warnings}</ul>` : ''}
+
+      ${hint ? `<div style="font-size:12px;padding:8px 10px;background:#eff6ff;border-left:3px solid var(--blue-400);border-radius:0 6px 6px 0;color:#1e3a5f;margin-bottom:10px;">${hint}</div>` : ''}
+
+      ${flags ? `<div style="font-size:12px;font-weight:600;color:#6b7280;margin-bottom:4px;">Risk Factors</div><ul class="warn-list" style="--list-color:#7c3aed;">${flags}</ul>` : ''}
+
+      <div style="margin-top:14px;">
+        <div style="font-size:12px;font-weight:600;color:var(--gray-500);margin-bottom:6px;">Confidence Distribution</div>
+        ${confidenceBars(data.confidence)}
+      </div>
+    </div>`;
+}
+
+// ── Main evaluate function ────────────────────────────────────────────────────
+async function evaluateDecision() {
+  const btn       = document.getElementById('evaluateBtn');
+  const diagnosis = document.getElementById('selDiagnosis').value;
+  const decision  = document.getElementById('selDecision').value;
+
+  // Show user's choice
+  appendMessage(
+    `<strong>My Decision:</strong> ${decision}<br><small style="color:var(--gray-500);">Diagnosis: ${diagnosis}</small>`,
+    'chat-msg', 'ph-user'
+  );
+
+  btn.disabled = true;
+  btn.innerHTML = '<i class="ph ph-spinner"></i> Evaluating…';
+  const typingId = appendTyping();
+
+  const payload = {
+    ...CASE_DATA,
+    diagnosis,
+    student_decision: decision,
+  };
+
+  try {
+    const res = await fetch(`${AI_BASE}/evaluate`, {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify(payload),
+    });
+
+    removeTyping(typingId);
+
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      appendMessage(`❌ <strong>Error ${res.status}:</strong> ${err.message || res.statusText}`, 'chat-msg msg-system', 'ph-warning');
+      return;
+    }
+
+    const data = await res.json();
+    const cls  = data.classification;
+    const msgClass = cls === 'dangerous' ? 'msg-danger' : (cls === 'correct' ? 'msg-result' : 'msg-system');
+    const icon     = cls === 'dangerous' ? 'ph-warning-diamond' : (cls === 'correct' ? 'ph-check-circle' : 'ph-info');
+
+    appendMessage(buildResultCard(data), msgClass, icon);
+
+  } catch (err) {
+    removeTyping(typingId);
+    appendMessage(
+      `🔌 <strong>Cannot reach AI server.</strong><br>Make sure Flask is running:<br><code style="font-size:11px;">cd back_end/CareFlow_Backend && python app.py</code>`,
+      'chat-msg msg-system', 'ph-plug'
+    );
+    console.error('AI fetch error:', err);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="ph ph-brain"></i> Evaluate My Decision';
+  }
+}
+
+// ── Keyboard shortcut: Enter on select ──────────────────────────────────────
+document.getElementById('selDecision').addEventListener('keydown', e => {
+  if (e.key === 'Enter') evaluateDecision();
+});
+
+// ── On load ──────────────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  checkAIStatus();
+});
+</script>
+</body>
+</html>

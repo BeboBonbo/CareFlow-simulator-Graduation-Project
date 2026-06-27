@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hospital Workflow - CareFlow Simulator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <link rel="stylesheet" href="shared.css" />
+  <style>
+    .system-nav {
+      height: 50px; background: #1e293b; color: white; display: flex; align-items: center; padding: 0 20px;
+      gap: 16px; font-size: 13px;
+    }
+    .system-logo { font-weight: 700; color: #f8fafc; letter-spacing: 1px; margin-right: 20px; }
+    
+    .layout-wrapper { background: #f1f5f9; min-height: calc(100vh - 50px); padding: 32px; }
+    
+    .flow-container { max-width: 1000px; margin: 0 auto; }
+    
+    .flow-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; }
+    .flow-title { font-size: 24px; font-weight: 600; color: #0f172a; }
+    
+    .timeline { display: flex; align-items: flex-start; justify-content: space-between; position: relative; margin-bottom: 48px; }
+    .timeline::before {
+      content: ''; position: absolute; top: 24px; left: 0; right: 0; height: 4px; background: #cbd5e1; z-index: 0;
+    }
+    .timeline-progress {
+      position: absolute; top: 24px; left: 0; height: 4px; background: #0ea5e9; z-index: 1; transition: width 0.5s;
+    }
+    
+    .step { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; width: 120px; text-align: center; }
+    .step-circle {
+      width: 48px; height: 48px; border-radius: 50%; background: white; border: 4px solid #cbd5e1;
+      display: flex; align-items: center; justify-content: center; font-size: 20px; color: #94a3b8;
+      margin-bottom: 12px; transition: all 0.3s; background: white;
+    }
+    .step.completed .step-circle { border-color: #0ea5e9; background: #0ea5e9; color: white; }
+    .step.active .step-circle { border-color: #0ea5e9; color: #0ea5e9; box-shadow: 0 0 0 4px #e0f2fe; }
+    
+    .step-label { font-size: 13px; font-weight: 600; color: #475569; }
+    .step.completed .step-label { color: #0f172a; }
+    .step.active .step-label { color: #0ea5e9; }
+    
+    .step-meta { font-size: 11px; color: #64748b; margin-top: 4px; }
+
+    .action-panel { background: white; border-radius: 12px; border: 1px solid #e2e8f0; padding: 32px; box-shadow: 0 4px 6px rgba(0,0,0,0.02); }
+    .panel-title { font-size: 18px; font-weight: 600; color: #0f172a; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+    
+    .task-list { display: flex; flex-direction: column; gap: 12px; }
+    .task-item { display: flex; align-items: center; justify-content: space-between; padding: 16px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; }
+    .task-info { display: flex; align-items: center; gap: 12px; }
+    .task-icon { font-size: 20px; color: #64748b; }
+    .task-item.done .task-icon { color: #10b981; }
+    .task-name { font-size: 14px; font-weight: 500; color: #334155; }
+    .task-item.done .task-name { text-decoration: line-through; color: #94a3b8; }
+  </style>
+</head>
+<body>
+
+  <div class="system-nav">
+    <a href="simulation-dashboard.html" style="color: white; text-decoration: none;"><i class="ph ph-arrow-left"></i> Exit</a>
+    <div class="system-logo"><i class="ph ph-git-branch"></i> PatientFlow Tracker</div>
+    <div style="margin-left: auto;">Dept: Emergency</div>
+  </div>
+
+  <div class="layout-wrapper">
+    
+    <div class="flow-container">
+      
+      <div class="flow-header">
+        <div>
+          <h1 class="flow-title">Patient Journey: Johnathan Doe</h1>
+          <p style="font-size: 14px; color: #64748b; margin-top: 4px;">Encounter #ENC-90012 • Admitted: Oct 28, 2023</p>
+        </div>
+        <div style="background: #e0f2fe; color: #0284c7; padding: 8px 16px; border-radius: 100px; font-size: 13px; font-weight: 600;">
+          Current Stage: Diagnostics (Lab/Rad)
+        </div>
+      </div>
+
+      <!-- Timeline -->
+      <div class="timeline">
+        <div class="timeline-progress" style="width: 50%;"></div>
+        
+        <div class="step completed">
+          <div class="step-circle"><i class="ph ph-check"></i></div>
+          <div class="step-label">Registration</div>
+          <div class="step-meta">08:00 AM</div>
+        </div>
+        
+        <div class="step completed">
+          <div class="step-circle"><i class="ph ph-check"></i></div>
+          <div class="step-label">Initial Assessment</div>
+          <div class="step-meta">08:15 AM</div>
+        </div>
+        
+        <div class="step active">
+          <div class="step-circle"><i class="ph ph-test-tube"></i></div>
+          <div class="step-label">Diagnostics</div>
+          <div class="step-meta">Pending Results</div>
+        </div>
+        
+        <div class="step">
+          <div class="step-circle"><i class="ph ph-pill"></i></div>
+          <div class="step-label">Treatment</div>
+          <div class="step-meta">Waiting</div>
+        </div>
+        
+        <div class="step">
+          <div class="step-circle"><i class="ph ph-sign-out"></i></div>
+          <div class="step-label">Discharge</div>
+          <div class="step-meta">Waiting</div>
+        </div>
+      </div>
+
+      <!-- Action Panel -->
+      <div class="action-panel">
+        <div class="panel-title"><i class="ph ph-clipboard-text" style="color: #0ea5e9;"></i> Active Stage Requirements: Diagnostics</div>
+        <p style="font-size: 14px; color: #64748b; margin-bottom: 24px;">To advance the patient to the Treatment stage, all pending diagnostic orders must be fulfilled and reviewed by the attending physician.</p>
+
+        <div class="task-list">
+          
+          <div class="task-item done">
+            <div class="task-info">
+              <i class="ph ph-check-circle task-icon"></i>
+              <div>
+                <div class="task-name">Order Routine Blood Work (CBC & Lipid)</div>
+                <div style="font-size: 12px; color: #94a3b8;">Completed via CPOE at 08:20 AM</div>
+              </div>
+            </div>
+            <a href="sim-ehr.html" style="font-size: 13px; color: #0ea5e9; text-decoration: none; font-weight: 500;">View Order</a>
+          </div>
+
+          <div class="task-item">
+            <div class="task-info">
+              <i class="ph ph-circle task-icon"></i>
+              <div>
+                <div class="task-name" style="color: #0f172a;">Process Lipid Panel in LIS</div>
+                <div style="font-size: 12px; color: #64748b;">Awaiting lab technician result entry</div>
+              </div>
+            </div>
+            <a href="sim-lis.html" style="padding: 6px 16px; background: #0f172a; color: white; border-radius: 6px; font-size: 13px; text-decoration: none; font-weight: 500;">Go to LIS</a>
+          </div>
+
+          <div class="task-item">
+            <div class="task-info">
+              <i class="ph ph-circle task-icon"></i>
+              <div>
+                <div class="task-name" style="color: #0f172a;">Physician Review of Results</div>
+                <div style="font-size: 12px; color: #64748b;">Blocked until LIS processing is complete</div>
+              </div>
+            </div>
+            <span style="font-size: 13px; color: #94a3b8;"><i class="ph ph-lock"></i> Locked</span>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+<script src="app.js"></script>
+</body>
+</html>

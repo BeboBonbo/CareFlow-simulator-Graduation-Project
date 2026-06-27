@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Dashboard - CareFlow Simulator</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+  <!-- Phosphor Icons -->
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <!-- Shared CSS -->
+  <link rel="stylesheet" href="shared.css" />
+  <style>
+    /* Dashboard Specific Styles */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 24px;
+    }
+    
+    .chart-placeholder {
+      height: 250px;
+      width: 100%;
+      background: var(--gray-50);
+      border-radius: 12px;
+      border: 1px dashed var(--gray-200);
+      display: flex;
+      align-items: flex-end;
+      padding: 20px;
+      gap: 12px;
+      justify-content: space-between;
+      position: relative;
+    }
+    .chart-bar {
+      flex: 1;
+      background: var(--blue-200);
+      border-radius: 6px 6px 0 0;
+      min-height: 20px;
+      position: relative;
+      transition: height 0.3s;
+    }
+    .chart-bar:hover { background: var(--blue-400); }
+    .chart-bar.active { background: var(--blue-600); }
+    .chart-bar span {
+      position: absolute;
+      bottom: -24px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 11px;
+      color: var(--gray-400);
+    }
+
+    .activity-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .activity-item {
+      display: flex;
+      gap: 16px;
+    }
+    .activity-icon {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: var(--blue-50); color: var(--blue-600);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .activity-icon.green { background: var(--green-50); color: var(--green-600); }
+    .activity-icon.yellow { background: var(--yellow-50); color: var(--yellow-500); }
+    .activity-content h4 { font-size: 14px; font-weight: 500; color: var(--gray-800); }
+    .activity-content p { font-size: 13px; color: var(--gray-600); margin-top: 2px; }
+    .activity-time { font-size: 11px; color: var(--gray-400); margin-top: 4px; display: block; }
+
+    .course-card {
+      display: flex; gap: 16px; align-items: center;
+      padding: 12px 0; border-bottom: 1px solid var(--gray-100);
+    }
+    .course-card:last-child { border-bottom: none; padding-bottom: 0; }
+    .course-thumb {
+      width: 60px; height: 60px; border-radius: 10px;
+      object-fit: cover; background: var(--gray-200);
+    }
+    .course-info { flex: 1; }
+    .course-title { font-size: 14px; font-weight: 600; color: var(--gray-800); }
+    .course-meta { font-size: 12px; color: var(--gray-400); margin-top: 4px; }
+
+    .quick-actions {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+    }
+    .action-btn {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+      padding: 24px 16px; border-radius: 14px; background: white;
+      border: 1px solid var(--gray-200); cursor: pointer; transition: all 0.2s;
+      text-decoration: none; color: var(--gray-700);
+    }
+    .action-btn:hover { border-color: var(--blue-300); background: var(--blue-50); transform: translateY(-2px); }
+    .action-icon {
+      width: 48px; height: 48px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .action-icon i { font-size: 24px; }
+    .action-btn.course .action-icon { background: #e0e7ff; color: #4f46e5; }
+    .action-btn.sim .action-icon { background: #dcfce7; color: #16a34a; }
+    .action-btn.case .action-icon { background: #fef9c3; color: #ca8a04; }
+    .action-title { font-size: 14px; font-weight: 500; }
+
+    .progress-widget {
+      background: linear-gradient(135deg, var(--blue-800), var(--blue-600));
+      border-radius: 14px; padding: 24px; color: white;
+      position: relative; overflow: hidden;
+    }
+    .progress-widget::after {
+      content: ''; position: absolute; top: -50px; right: -50px;
+      width: 150px; height: 150px; background: rgba(255,255,255,0.1);
+      border-radius: 50%;
+    }
+    .progress-val { font-family: 'DM Serif Display', serif; font-size: 48px; line-height: 1; margin: 12px 0; }
+    .progress-bar-wrap { background: rgba(255,255,255,0.2); height: 6px; border-radius: 10px; margin-top: 16px; overflow: hidden; }
+    .progress-bar-fill { background: white; height: 100%; border-radius: 10px; width: 68%; }
+
+    @media (max-width: 1024px) {
+      .dashboard-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-shell">
+    
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <a href="landing.html" class="sidebar-logo">
+        <div class="sidebar-logo-icon">
+          <i class="ph ph-heartbeat" style="color: white; font-size: 20px;"></i>
+        </div>
+        <div class="sidebar-logo-text">
+          CareFlow<br><small>SIMULATOR</small>
+        </div>
+      </a>
+
+      <div class="sidebar-section">
+        <div class="sidebar-section-label">Main Menu</div>
+        <ul class="sidebar-nav">
+          <li><a href="student-dashboard.html" class="active"><i class="ph ph-squares-four"></i> Dashboard</a></li>
+          <li><a href="courses.html"><i class="ph ph-books"></i> Learning</a></li>
+          <li><a href="simulation-dashboard.html"><i class="ph ph-hospital"></i> Simulation</a></li>
+          <li><a href="cases.html"><i class="ph ph-stethoscope"></i> Clinical Cases</a></li>
+          <li><a href="certificates.html"><i class="ph ph-certificate"></i> Certificates</a></li>
+        </ul>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-section-label">Support</div>
+        <ul class="sidebar-nav">
+          <li><a href="ai-assistant.html"><i class="ph ph-robot"></i> AI Assistant</a></li>
+          <li><a href="help.html"><i class="ph ph-question"></i> Help & Support</a></li>
+        </ul>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-user" onclick="window.location.href='profile.html'">
+          <div class="sidebar-avatar">SA</div>
+          <div class="sidebar-user-info">
+            <div class="sidebar-user-name">Sarah Ahmed</div>
+            <div class="sidebar-user-role">Student (Year 3)</div>
+          </div>
+          <i class="ph ph-caret-up" style="color: var(--gray-400); margin-left: auto;"></i>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN AREA -->
+    <main class="main-area">
+      
+      <!-- TOPBAR -->
+      <header class="topbar">
+        <div class="topbar-title">Student Dashboard</div>
+        
+        <div class="topbar-search">
+          <i class="ph ph-magnifying-glass"></i>
+          <input type="text" placeholder="Search courses, cases..." style="border:none; background:transparent; outline:none; width:100%; font-size:13px;">
+        </div>
+
+        <div class="topbar-actions">
+          <button class="icon-btn" title="Notifications"><i class="ph ph-bell"></i></button>
+          <button class="icon-btn" title="Settings"><i class="ph ph-gear"></i></button>
+        </div>
+      </header>
+
+      <!-- PAGE CONTENT -->
+      <div class="page-content">
+        
+        <div class="page-header fade-up">
+          <h1>Welcome back, Sarah! 👋</h1>
+          <p>Ready to continue your hospital training journey today?</p>
+        </div>
+
+        <!-- QUICK ACTIONS -->
+        <div class="quick-actions fade-up-d1" style="margin-bottom: 24px;">
+          <a href="courses.html" class="action-btn course">
+            <div class="action-icon"><i class="ph ph-play-circle"></i></div>
+            <div class="action-title">Continue Course</div>
+          </a>
+          <a href="simulation-dashboard.html" class="action-btn sim">
+            <div class="action-icon"><i class="ph ph-hospital"></i></div>
+            <div class="action-title">Enter Simulation</div>
+          </a>
+          <a href="cases.html" class="action-btn case">
+            <div class="action-icon"><i class="ph ph-file-text"></i></div>
+            <div class="action-title">Solve a Case</div>
+          </a>
+        </div>
+
+        <div class="dashboard-grid">
+          
+          <!-- LEFT COLUMN -->
+          <div class="col-left fade-up-d2" style="display: flex; flex-direction: column; gap: 24px;">
+            
+            <div class="grid-2">
+              <!-- PROGRESS WIDGET -->
+              <div class="progress-widget">
+                <div style="font-size: 13px; opacity: 0.8; text-transform: uppercase; letter-spacing: 1px;">Overall Completion</div>
+                <div class="progress-val">68%</div>
+                <div style="font-size: 14px;">Level: Intermediate</div>
+                <div class="progress-bar-wrap">
+                  <div class="progress-bar-fill"></div>
+                </div>
+              </div>
+
+              <!-- CONTINUE LEARNING -->
+              <div class="card">
+                <div class="card-label">Continue Learning</div>
+                <h3 class="card-title" style="font-size: 16px; font-weight: 600; margin-top: 8px;">EHR System Basics</h3>
+                <p style="font-size: 13px; color: var(--gray-600); margin: 8px 0 16px;">Module 2: Navigating Patient Records</p>
+                <div class="prog-bar" style="margin-bottom: 16px;"><div class="prog-fill" style="width: 45%;"></div></div>
+                <a href="lesson.html" class="btn btn-primary" style="width: 100%; justify-content: center;">Resume Lesson</a>
+              </div>
+            </div>
+
+            <!-- PERFORMANCE ANALYTICS -->
+            <div class="card">
+              <div class="card-title">Weekly Performance</div>
+              <p style="font-size: 13px; color: var(--gray-400); margin-bottom: 20px;">Your study hours and simulation practice over the last 7 days.</p>
+              
+              <div class="chart-placeholder">
+                <div class="chart-bar" style="height: 30%;"><span>Mon</span></div>
+                <div class="chart-bar" style="height: 50%;"><span>Tue</span></div>
+                <div class="chart-bar active" style="height: 80%;"><span>Wed</span></div>
+                <div class="chart-bar" style="height: 40%;"><span>Thu</span></div>
+                <div class="chart-bar" style="height: 60%;"><span>Fri</span></div>
+                <div class="chart-bar" style="height: 20%;"><span>Sat</span></div>
+                <div class="chart-bar" style="height: 10%;"><span>Sun</span></div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- RIGHT COLUMN -->
+          <div class="col-right fade-up-d3" style="display: flex; flex-direction: column; gap: 24px;">
+            
+            <!-- RECENT ACTIVITY -->
+            <div class="card">
+              <div class="card-title" style="margin-bottom: 16px;">Recent Activity</div>
+              <ul class="activity-list">
+                <li class="activity-item">
+                  <div class="activity-icon green"><i class="ph ph-check-circle"></i></div>
+                  <div class="activity-content">
+                    <h4>Completed Quiz</h4>
+                    <p>Hospital Workflows 101</p>
+                    <span class="activity-time">2 hours ago</span>
+                  </div>
+                </li>
+                <li class="activity-item">
+                  <div class="activity-icon yellow"><i class="ph ph-stethoscope"></i></div>
+                  <div class="activity-content">
+                    <h4>Solved Clinical Case</h4>
+                    <p>John Doe - Hypertension</p>
+                    <span class="activity-time">Yesterday</span>
+                  </div>
+                </li>
+                <li class="activity-item">
+                  <div class="activity-icon"><i class="ph ph-video-camera"></i></div>
+                  <div class="activity-content">
+                    <h4>Watched Lesson</h4>
+                    <p>Intro to Radiology Info Systems</p>
+                    <span class="activity-time">2 days ago</span>
+                  </div>
+                </li>
+              </ul>
+            </div>
+
+            <!-- RECOMMENDED COURSES -->
+            <div class="card">
+              <div class="card-label">AI Recommended</div>
+              <div class="card-title" style="margin-bottom: 16px;">Courses for You</div>
+              
+              <div class="course-card">
+                <div class="course-thumb" style="background: var(--blue-100) url('https://images.unsplash.com/photo-1516549655169-df83a0774514?auto=format&fit=crop&w=150&q=80') center/cover;"></div>
+                <div class="course-info">
+                  <div class="course-title">Mastering LIS</div>
+                  <div class="course-meta">5 Modules • 2h 30m</div>
+                </div>
+                <button class="icon-btn"><i class="ph ph-arrow-right"></i></button>
+              </div>
+              
+              <div class="course-card">
+                <div class="course-thumb" style="background: var(--green-100) url('https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=150&q=80') center/cover;"></div>
+                <div class="course-info">
+                  <div class="course-title">Pharmacy Workflow</div>
+                  <div class="course-meta">3 Modules • 1h 15m</div>
+                </div>
+                <button class="icon-btn"><i class="ph ph-arrow-right"></i></button>
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </main>
+
+  </div>
+
+<script src="app.js"></script>
+</body>
+</html>

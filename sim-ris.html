@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RIS/PACS System Simulation - CareFlow Simulator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <link rel="stylesheet" href="shared.css" />
+  <style>
+    .system-nav {
+      height: 50px; background: #000; color: white; display: flex; align-items: center; padding: 0 20px;
+      gap: 16px; font-size: 13px; border-bottom: 1px solid #333;
+    }
+    .system-logo { font-weight: 700; color: #fbbf24; letter-spacing: 1px; margin-right: 20px; }
+    
+    .layout-wrapper { display: flex; height: calc(100vh - 50px); background: #111; color: #e5e5e5; }
+    
+    .ris-sidebar {
+      width: 300px; background: #171717; border-right: 1px solid #333; display: flex; flex-direction: column;
+    }
+    .ris-panel-title { padding: 12px 16px; background: #262626; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
+    .study-list { flex: 1; overflow-y: auto; }
+    .study-item { padding: 12px 16px; border-bottom: 1px solid #262626; cursor: pointer; transition: background 0.2s; }
+    .study-item:hover { background: #262626; }
+    .study-item.active { background: #333; border-left: 3px solid #fbbf24; }
+    .study-title { font-size: 14px; font-weight: 500; color: white; margin-bottom: 4px; }
+    .study-meta { font-size: 12px; color: #a3a3a3; }
+
+    .ris-main { flex: 1; display: flex; flex-direction: column; }
+    
+    .pacs-toolbar {
+      height: 48px; background: #262626; display: flex; align-items: center; padding: 0 16px; gap: 12px; border-bottom: 1px solid #333;
+    }
+    .pacs-btn {
+      width: 32px; height: 32px; background: #333; border: none; border-radius: 4px; color: white;
+      display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 16px; transition: background 0.2s;
+    }
+    .pacs-btn:hover { background: #404040; color: #fbbf24; }
+    
+    .pacs-viewer {
+      flex: 1; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden;
+      background: #000;
+    }
+    .pacs-image { max-width: 100%; max-height: 100%; object-fit: contain; }
+    .pacs-overlay { position: absolute; font-family: monospace; font-size: 12px; color: #fbbf24; }
+    
+    .report-panel {
+      height: 250px; background: #171717; border-top: 1px solid #333; display: flex; flex-direction: column;
+    }
+    .report-textarea {
+      flex: 1; background: #262626; border: none; color: white; padding: 16px; font-family: 'DM Sans', sans-serif;
+      font-size: 13px; line-height: 1.6; resize: none; outline: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="system-nav">
+    <a href="simulation-dashboard.html" style="color: white; text-decoration: none;"><i class="ph ph-arrow-left"></i> Exit</a>
+    <div class="system-logo">RadView RIS/PACS</div>
+    <div style="margin-left: auto;">Radiologist: Dr. H. Lee</div>
+  </div>
+
+  <div class="layout-wrapper">
+    
+    <!-- Sidebar: Study List -->
+    <div class="ris-sidebar">
+      <div class="ris-panel-title">Pending Worklist</div>
+      <div class="study-list">
+        <div class="study-item active">
+          <div class="study-title">CT Brain w/o Contrast</div>
+          <div class="study-meta">Patient: Doe, Johnathan (984-210)</div>
+          <div class="study-meta">STAT • Acc: 110992</div>
+        </div>
+        <div class="study-item">
+          <div class="study-title">XR Chest PA/LAT</div>
+          <div class="study-meta">Patient: Smith, Maria (102-445)</div>
+          <div class="study-meta">Routine • Acc: 110993</div>
+        </div>
+        <div class="study-item">
+          <div class="study-title">MRI Right Knee</div>
+          <div class="study-meta">Patient: Brown, James (554-112)</div>
+          <div class="study-meta">Routine • Acc: 110994</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main: PACS Viewer & Reporting -->
+    <div class="ris-main">
+      
+      <!-- Toolbar -->
+      <div class="pacs-toolbar">
+        <button class="pacs-btn" title="Window Level"><i class="ph ph-sun-dim"></i></button>
+        <button class="pacs-btn" title="Zoom"><i class="ph ph-magnifying-glass-plus"></i></button>
+        <button class="pacs-btn" title="Pan"><i class="ph ph-arrows-out-cardinal"></i></button>
+        <div style="width: 1px; height: 24px; background: #404040; margin: 0 4px;"></div>
+        <button class="pacs-btn" title="Measure"><i class="ph ph-ruler"></i></button>
+        <button class="pacs-btn" title="Annotate"><i class="ph ph-text-t"></i></button>
+        <div style="margin-left: auto; font-family: monospace; font-size: 12px; color: #a3a3a3;">Series 2/4 • Image 45/120</div>
+      </div>
+
+      <!-- Image Viewer -->
+      <div class="pacs-viewer">
+        <img src="https://images.unsplash.com/photo-1530497610245-94d3c16cda28?auto=format&fit=crop&w=800&q=80" alt="CT Scan Simulation" class="pacs-image" style="filter: grayscale(100%) contrast(120%);">
+        
+        <div class="pacs-overlay" style="top: 10px; left: 10px;">DOE, JOHNATHAN<br>DOB: 05/14/1968<br>CT BRAIN</div>
+        <div class="pacs-overlay" style="top: 10px; right: 10px;">Acc: 110992<br>Oct 28, 2023</div>
+        <div class="pacs-overlay" style="bottom: 10px; left: 10px;">WL: 40 WW: 120</div>
+      </div>
+
+      <!-- Report Editor -->
+      <div class="report-panel">
+        <div class="ris-panel-title" style="display: flex; justify-content: space-between; align-items: center;">
+          Diagnostic Report
+          <div>
+            <button style="background: #333; color: white; border: none; padding: 4px 12px; border-radius: 4px; cursor: pointer; font-size: 11px;">Save Draft</button>
+            <button style="background: #fbbf24; color: #000; border: none; padding: 4px 12px; border-radius: 4px; cursor: pointer; font-size: 11px; font-weight: 600; margin-left: 8px;">Sign & Publish</button>
+          </div>
+        </div>
+        <textarea class="report-textarea" placeholder="Type diagnostic report here...
+        
+EXAM: CT HEAD WITHOUT CONTRAST
+INDICATION: Trauma / Altered mental status
+
+FINDINGS:
+Brain parenchyma is unremarkable. No evidence of acute intracranial hemorrhage or mass effect..."></textarea>
+      </div>
+
+    </div>
+
+  </div>
+
+<script src="app.js"></script>
+</body>
+</html>

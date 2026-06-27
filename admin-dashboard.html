@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard - CareFlow Simulator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <link rel="stylesheet" href="shared.css" />
+</head>
+<body>
+
+  <div class="app-shell">
+    
+    <!-- SIDEBAR -->
+    <aside class="sidebar" style="background: var(--blue-900);">
+      <a href="landing.html" class="sidebar-logo">
+        <div class="sidebar-logo-icon" style="background: var(--gray-800);">
+          <i class="ph ph-shield-check" style="color: white; font-size: 20px;"></i>
+        </div>
+        <div class="sidebar-logo-text">
+          CareFlow<br><small>ADMINISTRATION</small>
+        </div>
+      </a>
+
+      <div class="sidebar-section">
+        <div class="sidebar-section-label">Platform Admin</div>
+        <ul class="sidebar-nav">
+          <li><a href="admin-dashboard.html" class="active"><i class="ph ph-squares-four"></i> Overview</a></li>
+          <li><a href="admin-users.html"><i class="ph ph-users"></i> User Management</a></li>
+          <li><a href="admin-content.html"><i class="ph ph-folder"></i> Content Management</a></li>
+          <li><a href="admin-analytics.html"><i class="ph ph-chart-bar"></i> Analytics</a></li>
+          <li><a href="admin-settings.html"><i class="ph ph-lock-key"></i> Settings & Logs</a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <!-- MAIN AREA -->
+    <main class="main-area">
+      
+      <header class="topbar">
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <button class="icon-btn d-lg-none" onclick="toggleSidebar()" aria-label="Menu">
+            <i class="ph ph-list"></i>
+          </button>
+          <div class="topbar-title">Platform Administration</div>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-primary btn-sm" onclick="window.location.href='admin-users.html'"><i class="ph ph-user-plus"></i> Add User</button>
+          <button class="icon-btn" title="Logout" data-action="logout"><i class="ph ph-sign-out"></i></button>
+        </div>
+      </header>
+
+      <div class="page-content">
+        
+        <div class="page-header fade-up">
+          <h1>System Overview</h1>
+        </div>
+
+        <div class="grid-4 fade-up-d1" style="margin-bottom: 24px;">
+          <div class="stat-card">
+            <div class="stat-card-label">Total Active Users</div>
+            <div class="stat-card-val" id="statTotalUsers">0</div>
+            <div class="stat-card-sub" style="color: var(--green-600);">Real-time count</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-label">Instructors</div>
+            <div class="stat-card-val" id="statInstructors">0</div>
+            <div class="stat-card-sub" style="color: var(--gray-500);">Across platform</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-label">Active Courses</div>
+            <div class="stat-card-val">18</div>
+            <div class="stat-card-sub" style="color: var(--gray-500);">4 pending review</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-label">Simulations Run</div>
+            <div class="stat-card-val">12.4k</div>
+            <div class="stat-card-sub" style="color: var(--green-600);">+1.2k this month</div>
+          </div>
+        </div>
+
+        <div class="grid-2 fade-up-d2">
+          
+          <div class="card">
+            <div class="card-title" style="margin-bottom: 16px;">Recent User Registrations</div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Role</th>
+                    <th>Date</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="recentUsersTable">
+                  <!-- Populated via JS -->
+                </tbody>
+              </table>
+            </div>
+            <div style="margin-top: 16px; text-align: right;">
+              <a href="admin-users.html" style="font-size: 13px; color: var(--blue-600); text-decoration: none; font-weight: 500;">View All Users &rarr;</a>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title" style="margin-bottom: 16px;">System Alerts & Logs</div>
+            <ul style="list-style: none; display: flex; flex-direction: column; gap: 12px;">
+              <li style="padding: 12px; border-left: 3px solid var(--yellow-500); background: var(--yellow-50); border-radius: 4px; font-size: 13px;">
+                <strong>Warning:</strong> High API latency detected on LIS Simulation module. (2 mins ago)
+              </li>
+              <li style="padding: 12px; border-left: 3px solid var(--blue-500); background: var(--blue-50); border-radius: 4px; font-size: 13px;">
+                <strong>Info:</strong> Database backup completed successfully. (4 hours ago)
+              </li>
+              <li style="padding: 12px; border-left: 3px solid var(--red-500); background: var(--red-50); border-radius: 4px; font-size: 13px;">
+                <strong>Error:</strong> Failed login attempt from unrecognized IP address. (Yesterday)
+              </li>
+            </ul>
+          </div>
+
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+<script src="app.js"></script>
+  <script src="app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const users = getUsers();
+      
+      // Update stats
+      document.getElementById('statTotalUsers').textContent = users.length;
+      document.getElementById('statInstructors').textContent = users.filter(u => u.role === 'Instructor').length;
+      
+      // Update recent users
+      const tbody = document.getElementById('recentUsersTable');
+      const recentUsers = [...users].reverse().slice(0, 5); // get last 5
+      recentUsers.forEach(u => {
+        const badgeClass = u.role === 'Admin' ? 'badge-blue' : u.role === 'Instructor' ? 'badge-green' : 'badge-yellow';
+        const dateStr = u.dateAdded ? new Date(u.dateAdded).toLocaleDateString() : 'Just now';
+        
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${u.firstName} ${u.lastName}</td>
+          <td><span class="badge ${badgeClass}">${u.role}</span></td>
+          <td>${dateStr}</td>
+          <td><button class="btn btn-ghost btn-sm" onclick="window.location.href='admin-users.html'">Edit</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    });
+  </script>
+</body>
+</html>

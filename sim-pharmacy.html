@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pharmacy System - CareFlow Simulator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <link rel="stylesheet" href="shared.css" />
+  <style>
+    .system-nav {
+      height: 50px; background: #064e3b; color: white; display: flex; align-items: center; padding: 0 20px;
+      gap: 16px; font-size: 13px;
+    }
+    .system-logo { font-weight: 700; color: #6ee7b7; letter-spacing: 1px; margin-right: 20px; }
+    
+    .layout-wrapper { display: flex; height: calc(100vh - 50px); background: #f0fdf4; }
+    
+    .pharm-sidebar {
+      width: 280px; background: white; border-right: 1px solid #dcfce7; display: flex; flex-direction: column;
+    }
+    
+    .pharm-main { flex: 1; padding: 24px; overflow-y: auto; }
+    
+    .queue-header { padding: 16px; background: #ecfdf5; border-bottom: 1px solid #dcfce7; font-weight: 600; font-size: 14px; color: #065f46; }
+    .rx-item { padding: 16px; border-bottom: 1px solid #f1f5f9; cursor: pointer; transition: background 0.2s; }
+    .rx-item:hover { background: #f8fafc; }
+    .rx-item.active { background: #ecfdf5; border-left: 3px solid #10b981; }
+    
+    .rx-title { font-size: 14px; font-weight: 600; color: #0f172a; margin-bottom: 4px; }
+    .rx-meta { font-size: 12px; color: #64748b; }
+
+    .detail-card { background: white; border: 1px solid #dcfce7; border-radius: 12px; padding: 24px; margin-bottom: 24px; box-shadow: 0 4px 6px rgba(0,0,0,0.02); }
+    .detail-card h3 { font-size: 16px; font-weight: 600; color: #064e3b; margin-bottom: 16px; border-bottom: 1px solid #dcfce7; padding-bottom: 8px; }
+
+    .alert-box { background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 16px; margin-bottom: 20px; display: flex; gap: 12px; align-items: flex-start; }
+    .alert-icon { color: #dc2626; font-size: 20px; }
+  </style>
+</head>
+<body>
+
+  <div class="system-nav">
+    <a href="simulation-dashboard.html" style="color: white; text-decoration: none;"><i class="ph ph-arrow-left"></i> Exit</a>
+    <div class="system-logo">PharmaCare Management</div>
+    <div style="margin-left: auto;">Pharmacist: K. Adams</div>
+  </div>
+
+  <div class="layout-wrapper">
+    
+    <!-- Sidebar: Rx Queue -->
+    <div class="pharm-sidebar">
+      <div class="queue-header">Prescription Verification Queue</div>
+      <div style="flex: 1; overflow-y: auto;">
+        
+        <div class="rx-item active">
+          <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+            <span class="rx-title">Amoxicillin 500mg</span>
+            <span style="font-size: 11px; background: #fee2e2; color: #dc2626; padding: 2px 6px; border-radius: 4px;">ALLERGY ALERT</span>
+          </div>
+          <div class="rx-meta">Patient: Doe, Johnathan (984-210)</div>
+          <div class="rx-meta">Ordered by: Dr. Smith</div>
+        </div>
+
+        <div class="rx-item">
+          <div class="rx-title">Lisinopril 10mg</div>
+          <div class="rx-meta">Patient: Smith, Maria (102-445)</div>
+          <div class="rx-meta">Ordered by: Dr. Greene</div>
+        </div>
+
+        <div class="rx-item">
+          <div class="rx-title">Albuterol Inhaler</div>
+          <div class="rx-meta">Patient: Brown, James (554-112)</div>
+          <div class="rx-meta">Ordered by: Dr. Lee</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Main: Rx Verification -->
+    <div class="pharm-main">
+      
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+        <h2 style="font-size: 20px; font-weight: 600; color: #0f172a;">Verify Prescription: RX-55902</h2>
+        <div style="font-size: 13px; color: #64748b;">Order Date: Oct 28, 2023 - 10:15 AM</div>
+      </div>
+
+      <div class="alert-box">
+        <i class="ph ph-warning-circle alert-icon"></i>
+        <div>
+          <div style="font-weight: 600; color: #991b1b; font-size: 14px; margin-bottom: 4px;">SEVERE ALLERGY INTERACTION DETECTED</div>
+          <div style="font-size: 13px; color: #b91c1c;">Patient Johnathan Doe has a documented severe allergy to <strong>Penicillin</strong>. Amoxicillin is contraindicated.</div>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+        
+        <div class="detail-card">
+          <h3>Order Details</h3>
+          <div style="display: grid; grid-template-columns: 100px 1fr; gap: 12px; font-size: 13px;">
+            <div style="color: #64748b;">Medication:</div><div style="font-weight: 500;">Amoxicillin</div>
+            <div style="color: #64748b;">Strength:</div><div>500 mg</div>
+            <div style="color: #64748b;">Form:</div><div>Capsule</div>
+            <div style="color: #64748b;">Route:</div><div>Oral</div>
+            <div style="color: #64748b;">Sig:</div><div>1 capsule PO TID for 10 days</div>
+            <div style="color: #64748b;">Dispense:</div><div>30 capsules</div>
+            <div style="color: #64748b;">Refills:</div><div>0</div>
+          </div>
+        </div>
+
+        <div class="detail-card">
+          <h3>Patient Profile</h3>
+          <div style="display: grid; grid-template-columns: 100px 1fr; gap: 12px; font-size: 13px;">
+            <div style="color: #64748b;">Name:</div><div style="font-weight: 500;">Doe, Johnathan</div>
+            <div style="color: #64748b;">DOB:</div><div>05/14/1968</div>
+            <div style="color: #64748b;">Weight:</div><div>85 kg</div>
+            <div style="color: #64748b; color: #dc2626;">Allergies:</div><div style="color: #dc2626; font-weight: 500;">Penicillin</div>
+            <div style="color: #64748b;">Current Meds:</div><div>Lisinopril 10mg, Atorvastatin 20mg</div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="detail-card">
+        <h3>Pharmacist Action</h3>
+        <div style="display: flex; gap: 16px; margin-top: 16px;">
+          <button style="flex: 1; padding: 12px; background: #10b981; color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; opacity: 0.5;" disabled>Approve & Dispense</button>
+          <button style="flex: 1; padding: 12px; background: #f59e0b; color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer;">Require Modification (Contact MD)</button>
+          <button style="flex: 1; padding: 12px; background: #ef4444; color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer;">Reject Prescription</button>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Billing System - CareFlow Simulator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <link rel="stylesheet" href="shared.css" />
+  <style>
+    .system-nav {
+      height: 50px; background: #3b0764; color: white; display: flex; align-items: center; padding: 0 20px;
+      gap: 16px; font-size: 13px;
+    }
+    .system-logo { font-weight: 700; color: #d8b4fe; letter-spacing: 1px; margin-right: 20px; }
+    
+    .layout-wrapper { display: flex; height: calc(100vh - 50px); background: #faf5ff; }
+    
+    .bill-sidebar {
+      width: 260px; background: white; border-right: 1px solid #f3e8ff; display: flex; flex-direction: column;
+    }
+    .menu-item { padding: 16px 20px; border-bottom: 1px solid #f3e8ff; font-size: 14px; color: #4c1d95; cursor: pointer; display: flex; align-items: center; gap: 12px; }
+    .menu-item:hover { background: #faf5ff; }
+    .menu-item.active { background: #f3e8ff; font-weight: 600; border-left: 3px solid #7e22ce; }
+    
+    .bill-main { flex: 1; padding: 24px; overflow-y: auto; }
+    
+    .invoice-card { background: white; border: 1px solid #e9d5ff; border-radius: 12px; padding: 32px; max-width: 800px; margin: 0 auto; box-shadow: 0 4px 20px rgba(0,0,0,0.02); }
+    .invoice-header { display: flex; justify-content: space-between; border-bottom: 2px solid #f3e8ff; padding-bottom: 24px; margin-bottom: 24px; }
+    
+    .bill-table { width: 100%; border-collapse: collapse; margin-bottom: 24px; font-size: 13px; }
+    .bill-table th { text-align: left; padding: 12px; background: #faf5ff; color: #581c87; border-bottom: 1px solid #e9d5ff; }
+    .bill-table td { padding: 12px; border-bottom: 1px solid #f3e8ff; color: #4c1d95; }
+    
+    .total-row { display: flex; justify-content: flex-end; font-size: 14px; margin-top: 12px; }
+    .total-label { width: 150px; color: #6b21a8; }
+    .total-val { width: 100px; text-align: right; font-weight: 600; color: #4c1d95; }
+  </style>
+</head>
+<body>
+
+  <div class="system-nav">
+    <a href="simulation-dashboard.html" style="color: white; text-decoration: none;"><i class="ph ph-arrow-left"></i> Exit</a>
+    <div class="system-logo">MediBill Financials</div>
+    <div style="margin-left: auto;">Billing Admin: C. Wallace</div>
+  </div>
+
+  <div class="layout-wrapper">
+    
+    <div class="bill-sidebar">
+      <div class="menu-item active"><i class="ph ph-file-invoice"></i> Pending Invoices</div>
+      <div class="menu-item"><i class="ph ph-shield-check"></i> Insurance Claims</div>
+      <div class="menu-item"><i class="ph ph-credit-card"></i> Payment Processing</div>
+      <div class="menu-item"><i class="ph ph-chart-pie-slice"></i> Financial Reports</div>
+    </div>
+
+    <div class="bill-main">
+      
+      <div style="display: flex; justify-content: space-between; max-width: 800px; margin: 0 auto 24px; align-items: center;">
+        <h2 style="font-size: 20px; font-weight: 600; color: #4c1d95;">Invoice Generation</h2>
+        <div style="display: flex; gap: 12px;">
+          <button style="padding: 8px 16px; border: 1px solid #d8b4fe; background: white; color: #7e22ce; border-radius: 6px; cursor: pointer;">Save Draft</button>
+          <button style="padding: 8px 16px; border: none; background: #7e22ce; color: white; border-radius: 6px; cursor: pointer;">Submit to Insurance</button>
+        </div>
+      </div>
+
+      <div class="invoice-card">
+        
+        <div class="invoice-header">
+          <div>
+            <h1 style="font-size: 24px; color: #4c1d95; margin-bottom: 4px;">INVOICE</h1>
+            <div style="font-size: 13px; color: #6b21a8;">Inv #: INV-2023-8842</div>
+            <div style="font-size: 13px; color: #6b21a8;">Date: Oct 28, 2023</div>
+          </div>
+          <div style="text-align: right; font-size: 13px; color: #4c1d95;">
+            <strong>Patient:</strong> Johnathan Doe<br>
+            MRN: 984-210<br>
+            <strong>Insurance:</strong> BlueCross BlueShield<br>
+            Policy #: BC-9948221
+          </div>
+        </div>
+
+        <table class="bill-table">
+          <thead>
+            <tr>
+              <th>Service Date</th>
+              <th>Code (CPT/ICD)</th>
+              <th>Description</th>
+              <th style="text-align: right;">Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Oct 28, 2023</td>
+              <td>99213</td>
+              <td>Outpatient Visit - Established Patient</td>
+              <td style="text-align: right;">$150.00</td>
+            </tr>
+            <tr>
+              <td>Oct 28, 2023</td>
+              <td>80061</td>
+              <td>Lipid Panel (Laboratory)</td>
+              <td style="text-align: right;">$45.00</td>
+            </tr>
+            <tr>
+              <td>Oct 28, 2023</td>
+              <td>85025</td>
+              <td>Complete Blood Count (CBC)</td>
+              <td style="text-align: right;">$35.00</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div style="border-top: 1px solid #e9d5ff; padding-top: 16px;">
+          <div class="total-row">
+            <div class="total-label">Subtotal:</div>
+            <div class="total-val">$230.00</div>
+          </div>
+          <div class="total-row">
+            <div class="total-label" style="color: #059669;">Est. Insurance Coverage:</div>
+            <div class="total-val" style="color: #059669;">-$184.00</div>
+          </div>
+          <div class="total-row" style="margin-top: 16px; padding-top: 16px; border-top: 2px solid #f3e8ff; font-size: 16px;">
+            <div class="total-label" style="font-weight: 700;">Patient Responsibility:</div>
+            <div class="total-val" style="font-weight: 700;">$46.00</div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+<script src="app.js"></script>
+</body>
+</html>

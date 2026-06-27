@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Settings - CareFlow Simulator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <link rel="stylesheet" href="shared.css" />
+  <style>
+    .settings-container { display: flex; gap: 24px; margin-top: 24px; }
+    .settings-nav { flex: 0 0 250px; background: white; border-radius: 12px; padding: 16px; border: 1px solid var(--gray-200); }
+    .settings-nav ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .settings-nav li a { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-radius: 8px; color: var(--gray-600); text-decoration: none; font-size: 14px; font-weight: 500; transition: all 0.2s; }
+    .settings-nav li a:hover { background: var(--gray-50); color: var(--gray-900); }
+    .settings-nav li a.active { background: var(--blue-50); color: var(--blue-700); }
+    .settings-content { flex: 1; background: white; border-radius: 12px; padding: 32px; border: 1px solid var(--gray-200); }
+    .settings-section-title { font-size: 18px; font-weight: 600; color: var(--gray-800); margin-bottom: 24px; padding-bottom: 12px; border-bottom: 1px solid var(--gray-100); }
+    .settings-form-group { margin-bottom: 20px; max-width: 400px; }
+    .settings-form-group label { display: block; font-size: 13px; font-weight: 500; color: var(--gray-700); margin-bottom: 8px; }
+    .settings-form-group input { width: 100%; padding: 10px 12px; border: 1px solid var(--gray-200); border-radius: 8px; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a href="landing.html" class="sidebar-logo">
+        <div class="sidebar-logo-icon">
+          <i class="ph ph-heartbeat" style="color: white; font-size: 20px;"></i>
+        </div>
+        <div class="sidebar-logo-text">
+          CareFlow<br><small>SIMULATOR</small>
+        </div>
+      </a>
+      <div class="sidebar-section">
+        <div class="sidebar-section-label">Main Menu</div>
+        <ul class="sidebar-nav">
+          <li><a href="student-dashboard.html"><i class="ph ph-squares-four"></i> Dashboard</a></li>
+          <li><a href="courses.html"><i class="ph ph-books"></i> Learning</a></li>
+          <li><a href="simulation-dashboard.html"><i class="ph ph-hospital"></i> Simulation</a></li>
+          <li><a href="cases.html"><i class="ph ph-stethoscope"></i> Clinical Cases</a></li>
+        </ul>
+      </div>
+      <div class="sidebar-footer">
+        <div class="sidebar-user" onclick="window.location.href='profile.html'">
+          <div class="sidebar-avatar">SA</div>
+          <div class="sidebar-user-info">
+            <div class="sidebar-user-name">Sarah Ahmed</div>
+            <div class="sidebar-user-role">Student</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="topbar-title">Settings</div>
+        <div class="topbar-actions">
+          <button class="icon-btn" title="Notifications" onclick="window.location.href='notifications.html'"><i class="ph ph-bell"></i></button>
+          <button class="icon-btn" title="Logout" data-action="logout"><i class="ph ph-sign-out"></i></button>
+        </div>
+      </header>
+      
+      <div class="page-content fade-up">
+        <div class="page-header">
+          <h1>Account Settings</h1>
+          <p>Manage your profile, preferences, and security settings.</p>
+        </div>
+        
+        <div class="settings-container">
+          <div class="settings-nav">
+            <ul>
+              <li><a href="javascript:void(0);" class="active"><i class="ph ph-user"></i> Profile</a></li>
+              <li><a href="javascript:void(0);"><i class="ph ph-lock-key"></i> Security</a></li>
+              <li><a href="javascript:void(0);"><i class="ph ph-bell"></i> Notifications</a></li>
+              <li><a href="javascript:void(0);"><i class="ph ph-palette"></i> Appearance</a></li>
+            </ul>
+          </div>
+          
+          <div class="settings-content">
+            <h2 class="settings-section-title">Profile Information</h2>
+            <div class="settings-form-group">
+              <label>First Name</label>
+              <input type="text" value="Sarah" class="profile-input">
+            </div>
+            <div class="settings-form-group">
+              <label>Last Name</label>
+              <input type="text" value="Ahmed" class="profile-input">
+            </div>
+            <div class="settings-form-group">
+              <label>Email Address</label>
+              <input type="email" value="sarah@university.edu" class="profile-input">
+            </div>
+            <button class="btn btn-primary" onclick="alert('Profile updated!')">Save Changes</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

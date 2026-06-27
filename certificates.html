@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Certificates - CareFlow Simulator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <link rel="stylesheet" href="shared.css" />
+  <style>
+    .cert-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+      gap: 24px;
+    }
+    .cert-card {
+      background: white; border: 1px solid var(--gray-200); border-radius: 16px;
+      overflow: hidden; transition: all 0.2s;
+    }
+    .cert-card:hover { border-color: var(--blue-300); box-shadow: 0 8px 24px rgba(0,0,0,0.06); transform: translateY(-3px); }
+    
+    .cert-preview {
+      background: var(--blue-50); height: 200px; display: flex; align-items: center; justify-content: center;
+      position: relative; border-bottom: 1px solid var(--gray-200);
+      background-image: radial-gradient(var(--blue-200) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+    .cert-document {
+      width: 240px; height: 160px; background: white; border: 1px solid var(--gray-300);
+      box-shadow: 0 10px 20px rgba(0,0,0,0.1); display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 20px; text-align: center; position: relative;
+    }
+    .cert-document::before {
+      content: ''; position: absolute; border: 2px solid var(--blue-100);
+      top: 8px; left: 8px; right: 8px; bottom: 8px; pointer-events: none;
+    }
+    
+    .cert-info { padding: 20px; }
+    .cert-title { font-size: 16px; font-weight: 600; color: var(--gray-800); margin-bottom: 4px; }
+    .cert-date { font-size: 12px; color: var(--gray-500); margin-bottom: 16px; }
+    
+    .cert-actions { display: flex; gap: 12px; }
+
+    .empty-state {
+      text-align: center; padding: 60px 20px; background: white; border: 1px dashed var(--gray-300);
+      border-radius: 16px; max-width: 600px; margin: 40px auto;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-shell">
+    
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <a href="landing.html" class="sidebar-logo">
+        <div class="sidebar-logo-icon">
+          <i class="ph ph-heartbeat" style="color: white; font-size: 20px;"></i>
+        </div>
+        <div class="sidebar-logo-text">
+          CareFlow<br><small>SIMULATOR</small>
+        </div>
+      </a>
+
+      <div class="sidebar-section">
+        <div class="sidebar-section-label">Main Menu</div>
+        <ul class="sidebar-nav">
+          <li><a href="student-dashboard.html"><i class="ph ph-squares-four"></i> Dashboard</a></li>
+          <li><a href="courses.html"><i class="ph ph-books"></i> Learning</a></li>
+          <li><a href="simulation-dashboard.html"><i class="ph ph-hospital"></i> Simulation</a></li>
+          <li><a href="cases.html"><i class="ph ph-stethoscope"></i> Clinical Cases</a></li>
+          <li><a href="certificates.html" class="active"><i class="ph ph-certificate"></i> Certificates</a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <!-- MAIN AREA -->
+    <main class="main-area">
+      
+      <header class="topbar">
+        <div class="topbar-title">My Certificates</div>
+      </header>
+
+      <div class="page-content">
+        
+        <div class="page-header fade-up">
+          <h1>Earned Certificates</h1>
+          <p>Download and share the certifications you've achieved through course completion and simulation practice.</p>
+        </div>
+
+        <div class="cert-grid fade-up-d1">
+          
+          <div class="cert-card">
+            <div class="cert-preview">
+              <div class="cert-document">
+                <i class="ph ph-seal-check" style="font-size: 32px; color: var(--blue-600); margin-bottom: 8px;"></i>
+                <div style="font-family: 'DM Serif Display', serif; font-size: 14px; margin-bottom: 4px;">Certificate of Completion</div>
+                <div style="font-size: 8px; color: var(--gray-500);">Sarah Ahmed</div>
+                <div style="font-size: 8px; color: var(--gray-500); margin-top: 4px;">Radiology (RIS/PACS)</div>
+              </div>
+            </div>
+            <div class="cert-info">
+              <h3 class="cert-title">Radiology Systems (RIS/PACS)</h3>
+              <div class="cert-date">Issued: October 12, 2023 • ID: CF-98421</div>
+              <div class="cert-actions">
+                <button class="btn btn-primary" style="flex: 1; justify-content: center;"><i class="ph ph-download-simple"></i> Download PDF</button>
+                <button class="btn btn-ghost" title="Share to LinkedIn"><i class="ph ph-share-network"></i></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="cert-card" style="opacity: 0.6; pointer-events: none;">
+            <div class="cert-preview" style="background: var(--gray-100);">
+              <i class="ph ph-lock-key" style="font-size: 48px; color: var(--gray-400);"></i>
+            </div>
+            <div class="cert-info">
+              <h3 class="cert-title">Electronic Health Records Master</h3>
+              <div class="cert-date">Not yet earned</div>
+              <div class="prog-bar" style="margin-bottom: 12px;"><div class="prog-fill" style="width: 45%;"></div></div>
+              <div class="cert-actions">
+                <button class="btn btn-ghost" style="flex: 1; justify-content: center;">Continue Course</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+<script src="app.js"></script>
+</body>
+</html>

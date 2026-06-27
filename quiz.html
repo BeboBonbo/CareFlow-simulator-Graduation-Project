@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz - CareFlow Simulator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <link rel="stylesheet" href="shared.css" />
+  <style>
+    body { background: var(--gray-50); }
+    
+    .quiz-container {
+      max-width: 800px; margin: 40px auto;
+      background: white; border: 1px solid var(--gray-200);
+      border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+      overflow: hidden;
+    }
+
+    .quiz-header {
+      padding: 24px 32px; border-bottom: 1px solid var(--gray-200);
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--blue-900); color: white;
+    }
+    .quiz-title { font-size: 18px; font-weight: 600; }
+    .quiz-timer {
+      display: flex; align-items: center; gap: 8px;
+      background: rgba(255,255,255,0.1); padding: 8px 16px; border-radius: 100px;
+      font-family: monospace; font-size: 16px; font-weight: 600;
+    }
+
+    .quiz-progress-wrap { padding: 0 32px; margin-top: -1px; }
+    .quiz-progress-bar { height: 4px; background: rgba(255,255,255,0.2); width: 100%; }
+    .quiz-progress-fill { height: 100%; background: var(--green-400); width: 40%; transition: width 0.3s; }
+
+    .quiz-body { padding: 40px 32px; }
+    
+    .question-meta { font-size: 13px; color: var(--gray-500); font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 12px; }
+    .question-text { font-size: 22px; font-weight: 500; color: var(--gray-800); margin-bottom: 32px; line-height: 1.4; }
+
+    .options-list { display: flex; flex-direction: column; gap: 16px; }
+    .option-label {
+      display: flex; align-items: center; padding: 16px 20px;
+      border: 2px solid var(--gray-200); border-radius: 12px;
+      cursor: pointer; transition: all 0.2s; font-size: 16px; color: var(--gray-700);
+    }
+    .option-label:hover { border-color: var(--blue-300); background: var(--blue-50); }
+    .option-label input { display: none; }
+    
+    /* Custom Radio */
+    .radio-circle {
+      width: 24px; height: 24px; border: 2px solid var(--gray-300);
+      border-radius: 50%; margin-right: 16px; display: flex; align-items: center; justify-content: center;
+      transition: all 0.2s;
+    }
+    .option-label input:checked + .radio-circle { border-color: var(--blue-600); }
+    .option-label input:checked + .radio-circle::after {
+      content: ''; width: 12px; height: 12px; background: var(--blue-600); border-radius: 50%;
+    }
+    .option-label input:checked ~ .option-text { font-weight: 500; color: var(--blue-800); }
+    .option-label.selected { border-color: var(--blue-600); background: var(--blue-50); }
+
+    .quiz-footer {
+      padding: 24px 32px; border-top: 1px solid var(--gray-200);
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--gray-50);
+    }
+
+    /* Feedback states */
+    .feedback-alert {
+      padding: 16px 20px; border-radius: 12px; margin-top: 24px;
+      display: flex; gap: 12px; align-items: flex-start; display: none;
+    }
+    .feedback-alert.correct { display: flex; background: var(--green-50); border: 1px solid var(--green-200); color: var(--green-800); }
+    .feedback-alert.incorrect { display: flex; background: var(--red-50); border: 1px solid #fecaca; color: var(--red-800); }
+    .feedback-icon { font-size: 20px; }
+
+  </style>
+</head>
+<body>
+
+  <!-- Minimal topnav for focus -->
+  <nav class="public-nav" style="position: static; border-bottom: 1px solid var(--gray-200);">
+    <a href="course-details.html" class="nav-logo">
+      <i class="ph ph-arrow-left" style="font-size: 20px; color: var(--gray-600);"></i>
+      <span style="font-size: 14px; font-weight: 500; color: var(--gray-600); margin-left: 8px;">Exit Quiz</span>
+    </a>
+    <div style="font-weight: 500; color: var(--gray-800);">Module 1 Quiz</div>
+    <div style="width: 80px;"></div> <!-- Spacer -->
+  </nav>
+
+  <div class="quiz-container fade-up">
+    
+    <div class="quiz-header">
+      <div class="quiz-title">EHR Systems Basics</div>
+      <div class="quiz-timer">
+        <i class="ph ph-timer"></i> 08:45
+      </div>
+    </div>
+    
+    <div class="quiz-progress-wrap">
+      <div class="quiz-progress-bar"><div class="quiz-progress-fill"></div></div>
+    </div>
+
+    <div class="quiz-body">
+      <div class="question-meta">Question 4 of 10</div>
+      <h2 class="question-text">Which section of the EHR should you check first to identify if a patient has any severe drug allergies?</h2>
+      
+      <div class="options-list">
+        
+        <label class="option-label">
+          <input type="radio" name="q4" value="a">
+          <div class="radio-circle"></div>
+          <span class="option-text">A. The Billing Tab</span>
+        </label>
+
+        <label class="option-label">
+          <input type="radio" name="q4" value="b">
+          <div class="radio-circle"></div>
+          <span class="option-text">B. Doctor's Clinical Notes</span>
+        </label>
+
+        <label class="option-label selected">
+          <input type="radio" name="q4" value="c" checked>
+          <div class="radio-circle"></div>
+          <span class="option-text">C. The Patient History / Alerts Panel</span>
+        </label>
+
+        <label class="option-label">
+          <input type="radio" name="q4" value="d">
+          <div class="radio-circle"></div>
+          <span class="option-text">D. The Laboratory Requests</span>
+        </label>
+
+      </div>
+
+      <!-- Instant Feedback Box (Example: Correct) -->
+      <div class="feedback-alert correct">
+        <i class="ph ph-check-circle feedback-icon"></i>
+        <div>
+          <strong style="display: block; margin-bottom: 4px;">Correct!</strong>
+          <span style="font-size: 14px;">The Alerts Panel or Patient History section prominently displays severe allergies (often in red) to prevent adverse drug reactions during treatment.</span>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="quiz-footer">
+      <button class="btn btn-ghost">Previous</button>
+      <button class="btn btn-primary" onclick="window.location.href='simulation-dashboard.html'">Next Question <i class="ph ph-arrow-right"></i></button>
+    </div>
+
+  </div>
+
+  <script>
+    // Simple JS to toggle selection class
+    document.querySelectorAll('input[type="radio"]').forEach(radio => {
+      radio.addEventListener('change', (e) => {
+        document.querySelectorAll('.option-label').forEach(lbl => lbl.classList.remove('selected'));
+        if(e.target.checked) {
+          e.target.closest('.option-label').classList.add('selected');
+        }
+      });
+    });
+  </script>
+
+<script src="app.js"></script>
+</body>
+</html>

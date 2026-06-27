@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Assistant - CareFlow Simulator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <link rel="stylesheet" href="shared.css" />
+  <style>
+    .chat-container {
+      display: flex; flex-direction: column;
+      height: calc(100vh - 140px); /* Account for topbar and padding */
+      background: white; border: 1px solid var(--gray-200);
+      border-radius: 16px; overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.02);
+    }
+    
+    .chat-header {
+      padding: 16px 24px; border-bottom: 1px solid var(--gray-200);
+      background: var(--gray-50); display: flex; align-items: center; justify-content: space-between;
+    }
+    .chat-header-info { display: flex; align-items: center; gap: 12px; }
+    .ai-avatar {
+      width: 40px; height: 40px; border-radius: 50%; background: var(--blue-600);
+      display: flex; align-items: center; justify-content: center; color: white; font-size: 20px;
+    }
+    
+    .chat-messages {
+      flex: 1; overflow-y: auto; padding: 24px;
+      display: flex; flex-direction: column; gap: 20px;
+      background: var(--white);
+    }
+    
+    .msg { display: flex; gap: 16px; max-width: 80%; }
+    .msg.user { margin-left: auto; flex-direction: row-reverse; }
+    
+    .msg-icon {
+      width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center; font-size: 18px;
+    }
+    .msg.ai .msg-icon { background: var(--blue-100); color: var(--blue-600); }
+    .msg.user .msg-icon { background: var(--gray-200); color: var(--gray-600); }
+    
+    .msg-content {
+      background: var(--gray-100); padding: 16px 20px; border-radius: 2px 20px 20px 20px;
+      font-size: 14px; color: var(--gray-800); line-height: 1.5;
+    }
+    .msg.user .msg-content {
+      background: var(--blue-600); color: white; border-radius: 20px 2px 20px 20px;
+    }
+    .msg.ai .msg-content { border: 1px solid var(--gray-200); background: white; }
+
+    /* Suggested actions */
+    .suggested-actions { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+    .suggest-btn {
+      padding: 6px 12px; border-radius: 100px; border: 1px solid var(--blue-200);
+      background: var(--blue-50); color: var(--blue-700); font-size: 12px; cursor: pointer;
+      transition: all 0.2s;
+    }
+    .suggest-btn:hover { background: var(--blue-100); }
+
+    .chat-input-area {
+      padding: 20px 24px; border-top: 1px solid var(--gray-200); background: white;
+    }
+    .chat-input-wrapper {
+      display: flex; background: var(--gray-50); border: 1px solid var(--gray-200);
+      border-radius: 12px; padding: 8px 12px; align-items: flex-end; transition: border-color 0.2s;
+    }
+    .chat-input-wrapper:focus-within { border-color: var(--blue-400); background: white; box-shadow: 0 0 0 3px rgba(30,114,204,0.1); }
+    
+    .chat-input {
+      flex: 1; border: none; background: transparent; outline: none;
+      padding: 8px; font-size: 14px; font-family: inherit; resize: none; max-height: 120px;
+    }
+    .chat-actions { display: flex; gap: 8px; padding-bottom: 4px; }
+
+  </style>
+</head>
+<body>
+
+  <div class="app-shell">
+    
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <a href="landing.html" class="sidebar-logo">
+        <div class="sidebar-logo-icon">
+          <i class="ph ph-heartbeat" style="color: white; font-size: 20px;"></i>
+        </div>
+        <div class="sidebar-logo-text">
+          CareFlow<br><small>SIMULATOR</small>
+        </div>
+      </a>
+
+      <div class="sidebar-section">
+        <div class="sidebar-section-label">Main Menu</div>
+        <ul class="sidebar-nav">
+          <li><a href="student-dashboard.html"><i class="ph ph-squares-four"></i> Dashboard</a></li>
+          <li><a href="courses.html"><i class="ph ph-books"></i> Learning</a></li>
+          <li><a href="simulation-dashboard.html"><i class="ph ph-hospital"></i> Simulation</a></li>
+          <li><a href="cases.html"><i class="ph ph-stethoscope"></i> Clinical Cases</a></li>
+          <li><a href="certificates.html"><i class="ph ph-certificate"></i> Certificates</a></li>
+        </ul>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-section-label">Support</div>
+        <ul class="sidebar-nav">
+          <li><a href="ai-assistant.html" class="active"><i class="ph ph-robot"></i> AI Assistant</a></li>
+          <li><a href="help.html"><i class="ph ph-question"></i> Help & Support</a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <!-- MAIN AREA -->
+    <main class="main-area">
+      
+      <header class="topbar">
+        <div class="topbar-title">AI Study Assistant</div>
+      </header>
+
+      <div class="page-content" style="padding-bottom: 0;">
+        
+        <div class="chat-container fade-up">
+          
+          <div class="chat-header">
+            <div class="chat-header-info">
+              <div class="ai-avatar"><i class="ph ph-robot"></i></div>
+              <div>
+                <div style="font-weight: 600; font-size: 15px; color: var(--gray-800);">CareFlow Mentor AI</div>
+                <div style="font-size: 12px; color: var(--green-600); display: flex; align-items: center; gap: 4px;">
+                  <div style="width: 6px; height: 6px; background: var(--green-500); border-radius: 50%;"></div> Online
+                </div>
+              </div>
+            </div>
+            <button class="icon-btn" title="Clear Chat"><i class="ph ph-trash"></i></button>
+          </div>
+
+          <div class="chat-messages">
+            
+            <div class="msg ai">
+              <div class="msg-icon"><i class="ph ph-robot"></i></div>
+              <div class="msg-content">
+                Hello Sarah! I am your AI Mentor. I can help you understand hospital workflows, explain medical abbreviations, or give you hints if you're stuck on a clinical case. How can I assist you today?
+                
+                <div class="suggested-actions">
+                  <button class="suggest-btn">What is a Lipid Panel?</button>
+                  <button class="suggest-btn">Explain EHR navigation</button>
+                  <button class="suggest-btn">Give me a practice question</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="msg user">
+              <div class="msg-icon"><i class="ph ph-user"></i></div>
+              <div class="msg-content">
+                I'm confused about the difference between LIS and RIS.
+              </div>
+            </div>
+
+            <div class="msg ai">
+              <div class="msg-icon"><i class="ph ph-robot"></i></div>
+              <div class="msg-content">
+                Great question! They are two distinct systems in a hospital:
+                <br><br>
+                <strong>LIS (Laboratory Information System):</strong> Manages lab test orders (like blood tests, urinalysis), tracks samples, and records analytical results.
+                <br><br>
+                <strong>RIS (Radiology Information System):</strong> Manages medical imagery (like X-Rays, MRI, CT Scans) and scheduling for radiology departments. It often pairs with PACS (Picture Archiving and Communication System) to view the actual images.
+                <br><br>
+                Would you like me to recommend a video lesson on this topic?
+              </div>
+            </div>
+
+          </div>
+
+          <div class="chat-input-area">
+            <div class="chat-input-wrapper">
+              <textarea class="chat-input" placeholder="Ask about workflows, systems, or case hints..." rows="1"></textarea>
+              <div class="chat-actions">
+                <button class="icon-btn" style="border-color: transparent;"><i class="ph ph-paperclip"></i></button>
+                <button class="icon-btn" style="background: var(--blue-600); color: white; border-color: transparent;"><i class="ph ph-paper-plane-right"></i></button>
+              </div>
+            </div>
+            <div style="font-size: 11px; text-align: center; color: var(--gray-400); margin-top: 8px;">AI responses are generated for educational purposes within the simulator.</div>
+          </div>
+
+        </div>
+
+      </div>
+    </main>
+  </div>
+<script src="app.js"></script>
+<script>
+// ─────────────────────────────────────────────────────────────────────────────
+// CareFlow AI Assistant — real Flask API integration
+// ─────────────────────────────────────────────────────────────────────────────
+const AI_BASE = 'http://127.0.0.1:5000/api/ai';
+const chatMessages = document.querySelector('.chat-messages');
+const chatInput    = document.querySelector('.chat-input');
+const sendBtn      = document.querySelector('.chat-actions button:last-child');
+
+function appendMsg(role, html) {
+  chatMessages.insertAdjacentHTML('beforeend', `
+    <div class="msg ${role === 'user' ? 'user' : 'ai'}">
+      <div class="msg-icon"><i class="ph ${role === 'user' ? 'ph-user' : 'ph-robot'}"></i></div>
+      <div class="msg-content">${html}</div>
+    </div>`);
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+function appendTyping() {
+  const id = 'typing_' + Date.now();
+  chatMessages.insertAdjacentHTML('beforeend', `
+    <div class="msg ai" id="${id}">
+      <div class="msg-icon"><i class="ph ph-robot"></i></div>
+      <div class="msg-content" style="padding:10px 16px;">
+        <span style="display:flex;gap:4px;align-items:center;">
+          <span style="width:7px;height:7px;border-radius:50%;background:var(--blue-400);animation:b 1.2s infinite;"></span>
+          <span style="width:7px;height:7px;border-radius:50%;background:var(--blue-400);animation:b 1.2s .2s infinite;"></span>
+          <span style="width:7px;height:7px;border-radius:50%;background:var(--blue-400);animation:b 1.2s .4s infinite;"></span>
+        </span>
+        <style>@keyframes b{0%,80%,100%{transform:scale(.8);opacity:.5}40%{transform:scale(1.3);opacity:1}}</style>
+      </div>
+    </div>`);
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+  return id;
+}
+
+async function sendMessage() {
+  const text = chatInput.value.trim();
+  if (!text) return;
+  chatInput.value = '';
+  appendMsg('user', text);
+  sendBtn.disabled = true;
+  const tid = appendTyping();
+
+  // Pattern: "evaluate: <decision> for <diagnosis>"
+  const evalMatch = text.match(/evaluate[:\s]+(.+?)(?:\s+for\s+(.+))?$/i);
+
+  if (evalMatch) {
+    const decision  = evalMatch[1].trim();
+    const diagnosis = (evalMatch[2] || 'sepsis').trim();
+    const payload = {
+      symptoms: ['chest pain', 'shortness of breath'],
+      heart_rate: 90, blood_pressure: '120/80',
+      temperature: 37.0, oxygen_saturation: 96,
+      history: 'none', diagnosis, student_decision: decision,
+    };
+    try {
+      const res  = await fetch(`${AI_BASE}/evaluate`, {
+        method: 'POST', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify(payload),
+      });
+      document.getElementById(tid)?.remove();
+      const data = await res.json();
+      const icons = {correct:'✅', acceptable:'⚠️', dangerous:'🚨'};
+      appendMsg('ai', `
+        ${icons[data.classification] || ''} <strong>${data.classification.toUpperCase()}</strong>
+        — Score: <strong>${data.score}/100</strong> (${data.score_band})<br><br>
+        ${data.feedback}<br><br>
+        <em style="font-size:12px;color:var(--gray-500);">${data.details?.clinical_hint || ''}</em>`);
+    } catch {
+      document.getElementById(tid)?.remove();
+      appendMsg('ai', '🔌 AI server unreachable. Start Flask: <code>python app.py</code>');
+    }
+  } else {
+    setTimeout(() => {
+      document.getElementById(tid)?.remove();
+      appendMsg('ai', `I can help with clinical decision evaluation!<br><br>
+        Try: <code style="background:var(--gray-100);padding:2px 6px;border-radius:4px;">evaluate: administer aspirin for acute MI</code>`);
+    }, 600);
+  }
+  sendBtn.disabled = false;
+}
+
+sendBtn.addEventListener('click', sendMessage);
+chatInput.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+});
+</script>
+</body>
+</html>

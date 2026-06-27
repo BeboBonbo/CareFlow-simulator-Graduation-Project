@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CareFlow Simulator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --blue-950: #020d1a;
+    --blue-900: #041c35;
+    --blue-800: #082e55;
+    --blue-700: #0d4278;
+    --blue-600: #1558a0;
+    --blue-500: #1e72cc;
+    --blue-400: #3d8fe0;
+    --blue-300: #6aaef0;
+    --blue-200: #a8d0f7;
+    --blue-100: #d6eafa;
+    --blue-50:  #eef6fd;
+    --white: #ffffff;
+    --gray-50: #f8fafc;
+    --gray-100: #f0f4f8;
+    --gray-200: #e2eaf3;
+    --gray-400: #94a3b8;
+    --gray-600: #475569;
+    --gray-700: #334155;
+    --gray-800: #1e293b;
+    --green-50: #edf7f0;
+    --green-600: #1a7a3c;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--white);
+    color: var(--gray-800);
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 5%;
+    height: 68px;
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--gray-200);
+  }
+  .nav-logo {
+    display: flex; align-items: center; gap: 10px; text-decoration: none;
+  }
+  .nav-logo-icon {
+    width: 36px; height: 36px; border-radius: 9px;
+    background: var(--blue-600);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .nav-logo-icon svg { width: 20px; height: 20px; }
+  .nav-logo-text {
+    font-size: 16px; font-weight: 500; color: var(--gray-800);
+    letter-spacing: -0.01em;
+  }
+  .nav-logo-text span { color: var(--blue-600); }
+  .nav-links {
+    display: flex; align-items: center; gap: 32px; list-style: none;
+  }
+  .nav-links a {
+    font-size: 14px; color: var(--gray-600); text-decoration: none;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--blue-600); }
+  .nav-actions { display: flex; align-items: center; gap: 12px; }
+  .btn-ghost {
+    padding: 8px 18px; font-size: 14px; font-family: inherit;
+    background: none; border: 1px solid var(--gray-200);
+    border-radius: 8px; color: var(--gray-600); cursor: pointer;
+    transition: all 0.2s; text-decoration: none; display: inline-flex; align-items: center;
+  }
+  .btn-ghost:hover { border-color: var(--blue-400); color: var(--blue-600); }
+  .btn-primary {
+    padding: 8px 20px; font-size: 14px; font-family: inherit;
+    background: var(--blue-600); color: white;
+    border: none; border-radius: 8px; cursor: pointer;
+    transition: background 0.2s; text-decoration: none; display: inline-flex; align-items: center;
+  }
+  .btn-primary:hover { background: var(--blue-700); }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 100px 5% 80px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0; z-index: 0;
+    background: linear-gradient(160deg, var(--blue-50) 0%, var(--white) 50%, var(--gray-50) 100%);
+  }
+  .hero-circle-1 {
+    position: absolute; top: -120px; right: -80px;
+    width: 520px; height: 520px; border-radius: 50%;
+    border: 1px solid var(--blue-200); opacity: 0.5;
+  }
+  .hero-circle-2 {
+    position: absolute; top: -60px; right: -20px;
+    width: 360px; height: 360px; border-radius: 50%;
+    border: 1px solid var(--blue-300); opacity: 0.35;
+  }
+  .hero-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(var(--blue-100) 1px, transparent 1px),
+      linear-gradient(90deg, var(--blue-100) 1px, transparent 1px);
+    background-size: 48px 48px;
+    opacity: 0.25;
+  }
+
+  .hero-content {
+    position: relative; z-index: 1;
+    max-width: 720px; text-align: center;
+    animation: fadeUp 0.8s ease both;
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 5px 14px; border-radius: 100px;
+    background: var(--blue-50); border: 1px solid var(--blue-200);
+    font-size: 12px; color: var(--blue-600); font-weight: 500;
+    margin-bottom: 28px; letter-spacing: 0.03em;
+  }
+  .hero-badge-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--blue-500);
+    animation: pulse 2s infinite;
+  }
+  .hero-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(40px, 6vw, 68px);
+    line-height: 1.1;
+    color: var(--gray-800);
+    letter-spacing: -0.02em;
+    margin-bottom: 24px;
+  }
+  .hero-title em { font-style: italic; color: var(--blue-600); }
+  .hero-subtitle {
+    font-size: 18px; font-weight: 300;
+    color: var(--gray-600); line-height: 1.7;
+    max-width: 560px; margin: 0 auto 40px;
+  }
+  .hero-cta {
+    display: flex; align-items: center; justify-content: center;
+    gap: 14px; flex-wrap: wrap;
+  }
+  .btn-hero-primary {
+    display: flex; align-items: center; gap: 8px;
+    padding: 14px 28px; font-size: 15px; font-family: inherit; font-weight: 500;
+    background: var(--blue-600); color: white;
+    border: none; border-radius: 10px; cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 4px 20px rgba(21,88,160,0.25);
+    text-decoration: none;
+  }
+  .btn-hero-primary:hover {
+    background: var(--blue-700);
+    box-shadow: 0 6px 28px rgba(21,88,160,0.35);
+    transform: translateY(-1px);
+  }
+  .btn-hero-ghost {
+    display: flex; align-items: center; gap: 8px;
+    padding: 14px 28px; font-size: 15px; font-family: inherit; font-weight: 400;
+    background: white; color: var(--gray-700);
+    border: 1px solid var(--gray-200); border-radius: 10px; cursor: pointer;
+    transition: all 0.2s; text-decoration: none;
+  }
+  .btn-hero-ghost:hover { border-color: var(--blue-300); color: var(--blue-600); }
+
+  .hero-stats {
+    position: relative; z-index: 1;
+    display: flex; gap: 48px; margin-top: 72px;
+    animation: fadeUp 0.8s 0.2s ease both;
+  }
+  .hero-stat { text-align: center; }
+  .hero-stat-num {
+    font-family: 'DM Serif Display', serif;
+    font-size: 32px; color: var(--blue-700); line-height: 1;
+  }
+  .hero-stat-label { font-size: 13px; color: var(--gray-400); margin-top: 4px; }
+  .hero-stat-div {
+    width: 1px; background: var(--gray-200); align-self: stretch; margin: 4px 0;
+  }
+
+  /* ── FLOATING CARD ── */
+  .hero-card {
+    position: relative; z-index: 1;
+    margin-top: 56px;
+    background: white;
+    border: 1px solid var(--gray-200);
+    border-radius: 16px;
+    padding: 20px 24px;
+    width: 100%; max-width: 560px;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.07);
+    animation: fadeUp 0.8s 0.35s ease both;
+  }
+  .card-row { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+  .card-avatar {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: var(--blue-100);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .card-avatar svg { width: 20px; height: 20px; color: var(--blue-600); }
+  .card-info-label { font-size: 11px; color: var(--gray-400); }
+  .card-info-val { font-size: 14px; font-weight: 500; color: var(--gray-800); }
+  .card-badge-live {
+    margin-left: auto; padding: 3px 10px; border-radius: 100px;
+    background: var(--green-50); color: var(--green-600);
+    font-size: 11px; font-weight: 500;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .live-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--green-600);
+    animation: pulse 1.5s infinite;
+  }
+  .vitals-row {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+  }
+  .vital-box {
+    background: var(--gray-50); border-radius: 8px; padding: 10px 12px;
+    border: 1px solid var(--gray-200);
+  }
+  .vital-label { font-size: 10px; color: var(--gray-400); text-transform: uppercase; letter-spacing: 0.05em; }
+  .vital-val { font-size: 20px; font-weight: 500; color: var(--gray-800); margin-top: 2px; }
+  .vital-val span { font-size: 11px; font-weight: 400; color: var(--gray-400); }
+  .vital-val.danger { color: #d04040; }
+  .card-progress-label {
+    display: flex; justify-content: space-between;
+    font-size: 12px; color: var(--gray-400); margin-top: 14px; margin-bottom: 6px;
+  }
+  .card-progress-bar {
+    height: 4px; background: var(--gray-100); border-radius: 100px; overflow: hidden;
+  }
+  .card-progress-fill {
+    height: 100%; width: 62%; background: var(--blue-500); border-radius: 100px;
+    transition: width 0.5s ease;
+  }
+  .card-ai-tip {
+    margin-top: 14px; padding: 10px 14px;
+    background: var(--blue-50); border-radius: 8px; border-left: 3px solid var(--blue-400);
+    font-size: 12px; color: var(--blue-800); display: flex; gap: 8px; align-items: flex-start;
+  }
+
+  /* ── SECTIONS ── */
+  section { padding: 96px 5%; }
+  .section-label {
+    font-size: 12px; font-weight: 500; letter-spacing: 0.1em;
+    color: var(--blue-500); text-transform: uppercase; margin-bottom: 12px;
+  }
+  .section-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(28px, 4vw, 42px); line-height: 1.15;
+    color: var(--gray-800); letter-spacing: -0.02em; margin-bottom: 16px;
+  }
+  .section-sub {
+    font-size: 16px; font-weight: 300; color: var(--gray-600);
+    max-width: 520px; line-height: 1.7;
+  }
+
+  /* ── HOW IT WORKS ── */
+  .how-section { background: var(--gray-50); }
+  .how-header { text-align: center; margin-bottom: 64px; }
+  .how-header .section-sub { margin: 0 auto; }
+  .steps-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px;
+    max-width: 960px; margin: 0 auto;
+  }
+  .step-card {
+    background: white; border: 1px solid var(--gray-200);
+    border-radius: 14px; padding: 32px 28px;
+    position: relative; overflow: hidden;
+    transition: box-shadow 0.2s;
+  }
+  .step-card:hover { box-shadow: 0 8px 32px rgba(0,0,0,0.08); }
+  .step-num {
+    font-family: 'DM Serif Display', serif;
+    font-size: 48px; color: var(--blue-100); line-height: 1;
+    position: absolute; top: 20px; right: 24px;
+  }
+  .step-icon {
+    width: 44px; height: 44px; border-radius: 10px;
+    background: var(--blue-50); border: 1px solid var(--blue-200);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 20px;
+  }
+  .step-icon svg { width: 22px; height: 22px; color: var(--blue-600); }
+  .step-title { font-size: 17px; font-weight: 500; color: var(--gray-800); margin-bottom: 10px; }
+  .step-desc { font-size: 14px; color: var(--gray-600); line-height: 1.65; font-weight: 300; }
+
+  /* ── FEATURES ── */
+  .features-section { background: white; }
+  .features-layout {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 80px;
+    align-items: center; max-width: 1100px; margin: 0 auto;
+  }
+  .features-list { display: flex; flex-direction: column; gap: 24px; margin-top: 40px; }
+  .feature-item { display: flex; gap: 16px; align-items: flex-start; }
+  .feature-icon-wrap {
+    width: 40px; height: 40px; border-radius: 9px; flex-shrink: 0;
+    background: var(--blue-50); border: 1px solid var(--blue-200);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .feature-icon-wrap svg { width: 18px; height: 18px; color: var(--blue-600); }
+  .feature-title { font-size: 15px; font-weight: 500; color: var(--gray-800); margin-bottom: 4px; }
+  .feature-desc { font-size: 13px; color: var(--gray-600); line-height: 1.6; font-weight: 300; }
+
+  .features-visual {
+    background: var(--gray-50); border: 1px solid var(--gray-200);
+    border-radius: 20px; padding: 28px; overflow: hidden;
+  }
+  .vis-header {
+    display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px;
+  }
+  .vis-title { font-size: 14px; font-weight: 500; color: var(--gray-700); }
+  .vis-badge {
+    padding: 3px 10px; border-radius: 100px;
+    background: var(--blue-50); border: 1px solid var(--blue-200);
+    font-size: 11px; color: var(--blue-600);
+  }
+  .module-list { display: flex; flex-direction: column; gap: 10px; }
+  .module-row {
+    display: flex; align-items: center; gap: 12px;
+    background: white; border: 1px solid var(--gray-200);
+    border-radius: 10px; padding: 12px 14px;
+  }
+  .module-icon-svg {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: var(--blue-50); border: 1px solid var(--blue-100);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .module-icon-svg svg { width: 16px; height: 16px; color: var(--blue-600); }
+  .module-name { font-size: 13px; font-weight: 500; color: var(--gray-800); }
+  .module-level { font-size: 11px; color: var(--gray-400); }
+  .module-progress-wrap {
+    margin-left: auto; display: flex; align-items: center; gap: 8px;
+  }
+  .module-progress-bar {
+    width: 60px; height: 4px; background: var(--gray-100); border-radius: 100px; overflow: hidden;
+  }
+  .module-progress-fill { height: 100%; background: var(--blue-500); border-radius: 100px; }
+  .module-pct { font-size: 11px; color: var(--blue-500); font-weight: 500; }
+
+  /* ── ROLES ── */
+  .roles-section {
+    background: var(--blue-900); color: white; text-align: center;
+  }
+  .roles-section .section-title { color: white; }
+  .roles-section .section-sub { color: var(--blue-200); margin: 0 auto 56px; }
+  .roles-section .section-label { color: var(--blue-300); }
+  .roles-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;
+    max-width: 860px; margin: 0 auto;
+  }
+  .role-card {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 14px; padding: 32px 24px; text-align: left;
+    transition: all 0.2s; cursor: pointer; text-decoration: none; display: block;
+  }
+  .role-card:hover {
+    background: rgba(255,255,255,0.09);
+    border-color: rgba(255,255,255,0.22);
+    transform: translateY(-2px);
+  }
+  .role-icon {
+    width: 46px; height: 46px; border-radius: 11px;
+    background: rgba(255,255,255,0.1);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 18px;
+  }
+  .role-icon svg { width: 22px; height: 22px; color: white; }
+  .role-title { font-size: 17px; font-weight: 500; margin-bottom: 8px; color: white; }
+  .role-desc { font-size: 13px; color: var(--blue-200); line-height: 1.65; font-weight: 300; }
+  .role-link {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 12px; color: var(--blue-300); margin-top: 14px;
+  }
+
+  /* ── DEPARTMENTS ── */
+  .dept-section { background: white; }
+  .dept-header { text-align: center; margin-bottom: 48px; }
+  .dept-header .section-sub { margin: 0 auto; }
+  .dept-grid {
+    display: flex; flex-wrap: wrap; gap: 12px; justify-content: center;
+    max-width: 700px; margin: 0 auto;
+  }
+  .dept-pill {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 20px; border-radius: 100px;
+    border: 1px solid var(--gray-200); background: var(--gray-50);
+    font-size: 14px; color: var(--gray-700); cursor: pointer;
+    transition: all 0.2s; text-decoration: none;
+  }
+  .dept-pill:hover { border-color: var(--blue-400); color: var(--blue-600); background: var(--blue-50); }
+  .dept-pill-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--blue-500); }
+
+  /* ── CTA ── */
+  .cta-section {
+    background: linear-gradient(135deg, var(--blue-600) 0%, var(--blue-800) 100%);
+    text-align: center; color: white; padding: 96px 5%;
+  }
+  .cta-section .section-title { color: white; margin-bottom: 16px; }
+  .cta-sub { font-size: 17px; font-weight: 300; color: var(--blue-200); margin-bottom: 40px; }
+  .cta-btns { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  .btn-cta-white {
+    padding: 14px 32px; font-size: 15px; font-family: inherit; font-weight: 500;
+    background: white; color: var(--blue-700);
+    border: none; border-radius: 10px; cursor: pointer;
+    transition: all 0.2s; text-decoration: none; display: inline-flex; align-items: center;
+  }
+  .btn-cta-white:hover { background: var(--blue-50); transform: translateY(-1px); }
+  .btn-cta-outline {
+    padding: 14px 32px; font-size: 15px; font-family: inherit; font-weight: 400;
+    background: transparent; color: white;
+    border: 1px solid rgba(255,255,255,0.35); border-radius: 10px; cursor: pointer;
+    transition: all 0.2s; text-decoration: none; display: inline-flex; align-items: center;
+  }
+  .btn-cta-outline:hover { border-color: white; background: rgba(255,255,255,0.07); }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--gray-800); color: var(--gray-400);
+    padding: 48px 5% 32px;
+  }
+  .footer-top {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    gap: 40px; flex-wrap: wrap; margin-bottom: 40px;
+  }
+  .footer-brand { max-width: 260px; }
+  .footer-logo { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .footer-logo-icon {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: var(--blue-600); display: flex; align-items: center; justify-content: center;
+  }
+  .footer-logo-text { font-size: 15px; font-weight: 500; color: white; }
+  .footer-tagline { font-size: 13px; line-height: 1.6; }
+  .footer-links h4 { font-size: 13px; font-weight: 500; color: white; margin-bottom: 14px; }
+  .footer-links ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .footer-links a { font-size: 13px; color: var(--gray-400); text-decoration: none; transition: color 0.2s; }
+  .footer-links a:hover { color: white; }
+  .footer-bottom {
+    border-top: 1px solid rgba(255,255,255,0.08); padding-top: 24px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; flex-wrap: wrap; gap: 8px;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50%       { opacity: 0.4; }
+  }
+
+  @media (max-width: 768px) {
+    .nav-links { display: none; }
+    .steps-grid, .roles-grid { grid-template-columns: 1fr; }
+    .features-layout { grid-template-columns: 1fr; gap: 40px; }
+    .hero-stats { gap: 24px; }
+    .hero-stat-div { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="landing.html">
+    <div class="nav-logo-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+      </svg>
+    </div>
+    <span class="nav-logo-text">CareFlow <span>Simulator</span></span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#how">How it works</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#roles">For who</a></li>
+    <li><a href="#departments">Departments</a></li>
+  </ul>
+  <div class="nav-actions">
+    <a class="btn-ghost" href="login.html">Log in</a>
+    <a class="btn-primary" href="register.html">Get started</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-circle-1"></div>
+  <div class="hero-circle-2"></div>
+
+  <div class="hero-content">
+    <div class="hero-badge">
+      <div class="hero-badge-dot"></div>
+      AI-Powered Clinical Training Platform
+    </div>
+    <h1 class="hero-title">
+      Train smarter.<br><em>Simulate real.</em><br>Care better.
+    </h1>
+    <p class="hero-subtitle">
+      CareFlow Simulator brings clinical reality into the classroom — with AI-driven patient simulations, real-time vitals, and instant performance feedback.
+    </p>
+    <div class="hero-cta">
+      <a class="btn-hero-primary" href="register.html">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="5 3 19 12 5 21 5 3"/>
+        </svg>
+        Start Simulating
+      </a>
+      <a class="btn-hero-ghost" href="#how">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/><polyline points="12 8 16 12 12 16"/><line x1="8" y1="12" x2="16" y2="12"/>
+        </svg>
+        See how it works
+      </a>
+    </div>
+  </div>
+
+  <!-- Live simulation card -->
+  <div class="hero-card">
+    <div class="card-row">
+      <div class="card-avatar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+          <circle cx="12" cy="7" r="4"/>
+        </svg>
+      </div>
+      <div>
+        <div class="card-info-label">Active Patient Simulation</div>
+        <div class="card-info-val">Case #47 — Chest Pain Protocol</div>
+      </div>
+      <div class="card-badge-live">
+        <div class="live-dot"></div>
+        Live
+      </div>
+    </div>
+    <div class="vitals-row">
+      <div class="vital-box">
+        <div class="vital-label">Heart Rate</div>
+        <div class="vital-val danger" id="hr-val">112 <span>bpm</span></div>
+      </div>
+      <div class="vital-box">
+        <div class="vital-label">Blood Pressure</div>
+        <div class="vital-val" id="bp-val">148/92 <span>mmHg</span></div>
+      </div>
+      <div class="vital-box">
+        <div class="vital-label">SpO2</div>
+        <div class="vital-val" id="spo2-val">97 <span>%</span></div>
+      </div>
+    </div>
+    <div class="card-progress-label">
+      <span>Simulation progress</span>
+      <span style="color:var(--blue-500);font-weight:500" id="progress-val">62%</span>
+    </div>
+    <div class="card-progress-bar">
+      <div class="card-progress-fill" id="progress-fill"></div>
+    </div>
+    <div class="card-ai-tip" id="ai-tip">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;margin-top:1px">
+        <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+      </svg>
+      AI Insight: Consider ordering a 12-lead ECG given tachycardia and elevated BP.
+    </div>
+  </div>
+
+  <div class="hero-stats">
+    <div class="hero-stat">
+      <div class="hero-stat-num">200+</div>
+      <div class="hero-stat-label">Clinical Cases</div>
+    </div>
+    <div class="hero-stat-div"></div>
+    <div class="hero-stat">
+      <div class="hero-stat-num">5</div>
+      <div class="hero-stat-label">Medical Departments</div>
+    </div>
+    <div class="hero-stat-div"></div>
+    <div class="hero-stat">
+      <div class="hero-stat-num">Real-time</div>
+      <div class="hero-stat-label">AI Feedback</div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how-section" id="how">
+  <div class="how-header">
+    <div class="section-label">How it works</div>
+    <h2 class="section-title">From briefing to analysis<br>in three steps</h2>
+    <p class="section-sub">A structured simulation workflow designed to mirror real clinical environments at every stage.</p>
+  </div>
+  <div class="steps-grid">
+    <div class="step-card">
+      <div class="step-num">01</div>
+      <div class="step-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+        </svg>
+      </div>
+      <div class="step-title">Select &amp; Brief</div>
+      <div class="step-desc">Choose from 200+ curated clinical cases across specialties. Review patient history, chief complaint, and pre-session objectives.</div>
+    </div>
+    <div class="step-card">
+      <div class="step-num">02</div>
+      <div class="step-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+        </svg>
+      </div>
+      <div class="step-title">Simulate Live</div>
+      <div class="step-desc">Interact with a dynamic AI patient. Monitor real-time vitals, request investigations, and make clinical decisions under pressure.</div>
+    </div>
+    <div class="step-card">
+      <div class="step-num">03</div>
+      <div class="step-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/>
+        </svg>
+      </div>
+      <div class="step-title">Review &amp; Improve</div>
+      <div class="step-desc">Get an instant AI-generated post-simulation report. Identify decision gaps, missed diagnoses, and opportunities to improve clinical reasoning.</div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features-section" id="features">
+  <div class="features-layout">
+    <div>
+      <div class="section-label">Platform Features</div>
+      <h2 class="section-title">Built for the way<br>clinicians learn</h2>
+      <p class="section-sub">Every feature is designed around evidence-based medical education principles.</p>
+      <div class="features-list">
+
+        <div class="feature-item">
+          <div class="feature-icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/>
+            </svg>
+          </div>
+          <div>
+            <div class="feature-title">Real-time vital monitoring</div>
+            <div class="feature-desc">Dynamic ECG, SpO2, BP and respiratory data that responds to your clinical decisions in real time.</div>
+          </div>
+        </div>
+
+        <div class="feature-item">
+          <div class="feature-icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M12 2a10 10 0 1 0 0 20A10 10 0 0 0 12 2z"/>
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M12 8v1M12 15v1M8 12H7M17 12h-1"/>
+            </svg>
+          </div>
+          <div>
+            <div class="feature-title">AI-powered patient responses</div>
+            <div class="feature-desc">The simulated patient adapts dynamically based on interventions — just like a real clinical encounter.</div>
+          </div>
+        </div>
+
+        <div class="feature-item">
+          <div class="feature-icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <rect x="3" y="3" width="18" height="18" rx="2"/>
+              <path d="M9 9h6M9 12h6M9 15h4"/>
+            </svg>
+          </div>
+          <div>
+            <div class="feature-title">Instructor curriculum tools</div>
+            <div class="feature-desc">Build and assign custom modules, track cohort progress, and generate detailed performance reports.</div>
+          </div>
+        </div>
+
+        <div class="feature-item">
+          <div class="feature-icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+              <circle cx="9" cy="7" r="4"/>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+          </div>
+          <div>
+            <div class="feature-title">Multi-role access</div>
+            <div class="feature-desc">Students, Instructors, and Admins each get a tailored workspace with role-appropriate tools and data.</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="features-visual">
+      <div class="vis-header">
+        <span class="vis-title">Modules Library</span>
+        <span class="vis-badge">12 active</span>
+      </div>
+      <div class="module-list">
+        <div class="module-row">
+          <div class="module-icon-svg">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+            </svg>
+          </div>
+          <div>
+            <div class="module-name">Acute Coronary Syndrome</div>
+            <div class="module-level">Medicine &middot; Advanced</div>
+          </div>
+          <div class="module-progress-wrap">
+            <div class="module-progress-bar"><div class="module-progress-fill" style="width:85%"></div></div>
+            <span class="module-pct">85%</span>
+          </div>
+        </div>
+        <div class="module-row">
+          <div class="module-icon-svg">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M12 2a10 10 0 1 0 0 20A10 10 0 0 0 12 2z"/>
+              <path d="M8 12h8M12 8v8"/>
+            </svg>
+          </div>
+          <div>
+            <div class="module-name">Respiratory Failure</div>
+            <div class="module-level">Medicine &middot; Intermediate</div>
+          </div>
+          <div class="module-progress-wrap">
+            <div class="module-progress-bar"><div class="module-progress-fill" style="width:60%"></div></div>
+            <span class="module-pct">60%</span>
+          </div>
+        </div>
+        <div class="module-row">
+          <div class="module-icon-svg">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 8.5 5c-.42.51-.8 1.06-1.1 1.65"/>
+              <path d="M4 15s-2-1-2-4a6 6 0 0 1 12 0c0 4-4 8-4 8"/>
+            </svg>
+          </div>
+          <div>
+            <div class="module-name">Drug Interaction Review</div>
+            <div class="module-level">Pharmacy &middot; Beginner</div>
+          </div>
+          <div class="module-progress-wrap">
+            <div class="module-progress-bar"><div class="module-progress-fill" style="width:40%"></div></div>
+            <span class="module-pct">40%</span>
+          </div>
+        </div>
+        <div class="module-row">
+          <div class="module-icon-svg">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-5 0v-15A2.5 2.5 0 0 1 9.5 2z"/>
+              <path d="M14.5 8A2.5 2.5 0 0 1 17 10.5v9a2.5 2.5 0 0 1-5 0v-9A2.5 2.5 0 0 1 14.5 8z"/>
+            </svg>
+          </div>
+          <div>
+            <div class="module-name">Neurological Assessment</div>
+            <div class="module-level">Nursing &middot; Intermediate</div>
+          </div>
+          <div class="module-progress-wrap">
+            <div class="module-progress-bar"><div class="module-progress-fill" style="width:20%"></div></div>
+            <span class="module-pct">20%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ROLES -->
+<section class="roles-section" id="roles">
+  <div class="section-label">Who is it for</div>
+  <h2 class="section-title">One platform,<br>every role</h2>
+  <p class="section-sub">CareFlow adapts to every stakeholder in medical education — from individual learners to institutional administrators.</p>
+  <div class="roles-grid">
+
+    <a class="role-card" href="register.html?role=student">
+      <div class="role-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+          <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+        </svg>
+      </div>
+      <div class="role-title">Students</div>
+      <div class="role-desc">Practice clinical decision-making in a safe, AI-driven environment. Build competency through repetition and instant feedback.</div>
+      <span class="role-link">Student portal &rarr;</span>
+    </a>
+
+    <a class="role-card" href="register.html?role=instructor">
+      <div class="role-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+      </div>
+      <div class="role-title">Instructors</div>
+      <div class="role-desc">Design curricula, assign modules to cohorts, and track each student's progress with granular analytics.</div>
+      <span class="role-link">Instructor tools &rarr;</span>
+    </a>
+
+    <a class="role-card" href="register.html?role=admin">
+      <div class="role-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <rect x="2" y="3" width="20" height="14" rx="2"/>
+          <path d="M8 21h8M12 17v4"/>
+        </svg>
+      </div>
+      <div class="role-title">Institutions</div>
+      <div class="role-desc">Manage users, departments, and billing from a centralized admin dashboard with full audit and security controls.</div>
+      <span class="role-link">Admin console &rarr;</span>
+    </a>
+
+  </div>
+</section>
+
+<!-- DEPARTMENTS -->
+<section class="dept-section" id="departments">
+  <div class="dept-header">
+    <div class="section-label">Health Informatics Core</div>
+    <h2 class="section-title">Specialized Informatics Domains</h2>
+    <p class="section-sub">Simulation cases are curated per domain to cover all key areas of Health Informatics.</p>
+  </div>
+  <div class="dept-grid">
+    <a class="dept-pill" href="register.html?specialty=clinical-informatics">
+      <div class="dept-pill-dot"></div>Clinical Informatics
+    </a>
+    <a class="dept-pill" href="register.html?specialty=pharmacy-informatics">
+      <div class="dept-pill-dot"></div>Pharmacy Informatics
+    </a>
+    <a class="dept-pill" href="register.html?specialty=nursing-informatics">
+      <div class="dept-pill-dot"></div>Nursing Informatics
+    </a>
+    <a class="dept-pill" href="register.html?specialty=imaging-informatics">
+      <div class="dept-pill-dot"></div>Imaging Informatics
+    </a>
+    <a class="dept-pill" href="register.html?specialty=public-health-informatics">
+      <div class="dept-pill-dot"></div>Public Health Informatics
+    </a>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <h2 class="section-title">Ready to transform<br>clinical training?</h2>
+  <p class="cta-sub">Join the next generation of medical education — where every simulation is a step closer to clinical excellence.</p>
+  <div class="cta-btns">
+    <a class="btn-cta-white" href="register.html">Create free account</a>
+    <a class="btn-cta-outline" href="login.html">Log in</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <div class="footer-logo">
+        <div class="footer-logo-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+            <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+          </svg>
+        </div>
+        <span class="footer-logo-text">CareFlow Simulator</span>
+      </div>
+      <p class="footer-tagline">AI-powered clinical simulation for the next generation of healthcare professionals.</p>
+    </div>
+    <div class="footer-links">
+      <h4>Platform</h4>
+      <ul>
+        <li><a href="register.html?role=student">Student Portal</a></li>
+        <li><a href="register.html?role=instructor">Instructor Tools</a></li>
+        <li><a href="register.html?role=admin">Admin Console</a></li>
+        <li><a href="courses.html">Modules Library</a></li>
+      </ul>
+    </div>
+    <div class="footer-links">
+      <h4>Health Informatics</h4>
+      <ul>
+        <li><a href="register.html?specialty=clinical-informatics">Clinical Informatics</a></li>
+        <li><a href="register.html?specialty=pharmacy-informatics">Pharmacy Informatics</a></li>
+        <li><a href="register.html?specialty=nursing-informatics">Nursing Informatics</a></li>
+        <li><a href="register.html?specialty=imaging-informatics">Imaging Informatics</a></li>
+        <li><a href="register.html?specialty=public-health-informatics">Public Health Informatics</a></li>
+      </ul>
+    </div>
+    <div class="footer-links">
+      <h4>Company</h4>
+      <ul>
+        <li><a href="landing.html">About</a></li>
+        <li><a href="help.html">Support</a></li>
+        <li><a href="landing.html">Privacy</a></li>
+        <li><a href="landing.html">Terms</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>&copy; 2026 CareFlow Simulator. All rights reserved.</span>
+    <span>Built for medical education excellence.</span>
+  </div>
+</footer>
+
+<script>
+  const hrVal       = document.getElementById('hr-val');
+  const bpVal       = document.getElementById('bp-val');
+  const spo2Val     = document.getElementById('spo2-val');
+  const progressVal = document.getElementById('progress-val');
+  const progressFill= document.getElementById('progress-fill');
+  const aiTip       = document.getElementById('ai-tip');
+
+  function randomBetween(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  function updateVitals() {
+    const hr   = randomBetween(88, 124);
+    const sys  = randomBetween(124, 158);
+    const dia  = randomBetween(78, 100);
+    const spo2 = randomBetween(94, 99);
+    const prog = randomBetween(50, 86);
+
+    hrVal.innerHTML = `${hr} <span>bpm</span>`;
+    hrVal.classList.toggle('danger', hr > 110);
+    bpVal.innerHTML   = `${sys}/${dia} <span>mmHg</span>`;
+    spo2Val.innerHTML = `${spo2} <span>%</span>`;
+    progressVal.innerText = `${prog}%`;
+    progressFill.style.width = `${prog}%`;
+
+    const critical = hr > 115 || sys > 150;
+    aiTip.innerHTML = `
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;margin-top:1px">
+        <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+      </svg>
+      ${critical
+        ? 'AI Insight: Patient is moving toward hypertensive emergency — order ECG and IV antihypertensives.'
+        : 'AI Insight: Patient stable — consider continuous monitoring and repeat labs in 30 minutes.'}
+    `;
+  }
+
+  setInterval(updateVitals, 2500);
+  updateVitals();
+</script>
+<script src="app.js"></script>
+</body>
+</html>

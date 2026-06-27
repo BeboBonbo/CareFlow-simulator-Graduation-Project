@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Settings - CareFlow Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <link rel="stylesheet" href="shared.css" />
+  <style>
+    .settings-layout {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: 32px;
+    }
+    .settings-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .settings-nav-item {
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--gray-600);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .settings-nav-item:hover {
+      background: var(--gray-50);
+      color: var(--gray-800);
+    }
+    .settings-nav-item.active {
+      background: var(--blue-50);
+      color: var(--blue-600);
+    }
+    .toggle-switch {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      background: var(--gray-200);
+      border-radius: 100px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    .toggle-switch.active { background: var(--blue-500); }
+    .toggle-knob {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 20px;
+      height: 20px;
+      background: white;
+      border-radius: 50%;
+      transition: transform 0.3s;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .toggle-switch.active .toggle-knob { transform: translateX(20px); }
+    
+    @media (max-width: 768px) {
+      .settings-layout { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" style="background: var(--blue-900);">
+      <a href="landing.html" class="sidebar-logo">
+        <div class="sidebar-logo-icon" style="background: var(--gray-800);">
+          <i class="ph ph-shield-check" style="color: white; font-size: 20px;"></i>
+        </div>
+        <div class="sidebar-logo-text">
+          CareFlow<br><small>ADMINISTRATION</small>
+        </div>
+      </a>
+      <div class="sidebar-section">
+        <div class="sidebar-section-label">Platform Admin</div>
+        <ul class="sidebar-nav">
+          <li><a href="admin-dashboard.html"><i class="ph ph-squares-four"></i> Overview</a></li>
+          <li><a href="admin-users.html"><i class="ph ph-users"></i> User Management</a></li>
+          <li><a href="admin-content.html"><i class="ph ph-folder"></i> Content Management</a></li>
+          <li><a href="admin-analytics.html"><i class="ph ph-chart-bar"></i> Analytics</a></li>
+          <li><a href="admin-settings.html" class="active"><i class="ph ph-lock-key"></i> Settings & Logs</a></li>
+        </ul>
+      </div>
+      <div class="sidebar-footer">
+        <div class="sidebar-user" style="color: white;">
+          <div class="sidebar-avatar profile-avatar" style="background: rgba(255,255,255,0.2); color: white;">AD</div>
+          <div class="sidebar-user-info">
+            <div class="sidebar-user-name profile-name">Admin User</div>
+            <div class="sidebar-user-role profile-role">Admin</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <button class="icon-btn d-lg-none" onclick="toggleSidebar()" aria-label="Menu">
+            <i class="ph ph-list"></i>
+          </button>
+          <div class="topbar-title">Platform Settings</div>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-primary btn-sm" onclick="showToast('Settings saved successfully', 'success')">Save Changes</button>
+          <button class="icon-btn" title="Logout" data-action="logout"><i class="ph ph-sign-out"></i></button>
+        </div>
+      </header>
+      
+      <div class="page-content fade-up">
+        
+        <div class="page-header">
+          <h1>Settings & Configurations</h1>
+          <p>Manage platform-wide preferences, security rules, and API connections.</p>
+        </div>
+
+        <div class="settings-layout">
+          <!-- Settings Navigation -->
+          <div class="settings-nav">
+            <div class="settings-nav-item active">General Information</div>
+            <div class="settings-nav-item">Security & Auth</div>
+            <div class="settings-nav-item">API Integrations</div>
+            <div class="settings-nav-item">Email Templates</div>
+            <div class="settings-nav-item">System Logs</div>
+          </div>
+
+          <!-- Settings Form Panel -->
+          <div class="card">
+            <h3 style="margin-bottom: 24px; font-weight: 600;">General Information</h3>
+            
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Platform Name</label>
+                <input type="text" class="form-input" value="CareFlow Simulator">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Support Email</label>
+                <input type="email" class="form-input" value="support@careflow.edu">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">System Announcement (Shown on Dashboards)</label>
+              <textarea class="form-textarea">Welcome to the Spring semester updates! The new EHR module is now active.</textarea>
+            </div>
+
+            <hr style="border: 0; border-top: 1px solid var(--gray-200); margin: 32px 0;">
+
+            <h3 style="margin-bottom: 24px; font-weight: 600;">Feature Toggles</h3>
+            
+            <div style="display: flex; flex-direction: column; gap: 20px;">
+              <div style="display: flex; align-items: center; justify-content: space-between;">
+                <div>
+                  <div style="font-weight: 500; font-size: 14px;">Allow Open Registration</div>
+                  <div style="font-size: 12px; color: var(--gray-400);">Allow students to register without an invite link.</div>
+                </div>
+                <div class="toggle-switch active" onclick="this.classList.toggle('active')">
+                  <div class="toggle-knob"></div>
+                </div>
+              </div>
+
+              <div style="display: flex; align-items: center; justify-content: space-between;">
+                <div>
+                  <div style="font-weight: 500; font-size: 14px;">Enable AI Assistant</div>
+                  <div style="font-size: 12px; color: var(--gray-400);">Activate the AI chatbot for in-simulation guidance.</div>
+                </div>
+                <div class="toggle-switch active" onclick="this.classList.toggle('active')">
+                  <div class="toggle-knob"></div>
+                </div>
+              </div>
+              
+              <div style="display: flex; align-items: center; justify-content: space-between;">
+                <div>
+                  <div style="font-weight: 500; font-size: 14px;">Maintenance Mode</div>
+                  <div style="font-size: 12px; color: var(--gray-400);">Block access for non-admin users while updating.</div>
+                </div>
+                <div class="toggle-switch" onclick="this.classList.toggle('active')">
+                  <div class="toggle-knob"></div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

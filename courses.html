@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Courses - CareFlow Simulator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <link rel="stylesheet" href="shared.css" />
+  <style>
+    .courses-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px; margin-top: 24px; }
+    .course-card-lg { background: white; border-radius: 16px; border: 1px solid var(--gray-200); overflow: hidden; transition: all 0.2s; display: flex; flex-direction: column; }
+    .course-card-lg:hover { transform: translateY(-4px); box-shadow: 0 12px 24px rgba(0,0,0,0.06); border-color: var(--blue-200); }
+    .course-thumb-lg { height: 160px; background: var(--gray-200); position: relative; }
+    .course-tag { position: absolute; top: 12px; left: 12px; background: rgba(0,0,0,0.6); color: white; padding: 4px 10px; border-radius: 100px; font-size: 11px; font-weight: 500; backdrop-filter: blur(4px); }
+    .course-body { padding: 20px; flex: 1; display: flex; flex-direction: column; }
+    .course-title { font-size: 16px; font-weight: 600; color: var(--gray-800); margin-bottom: 8px; line-height: 1.4; }
+    .course-desc { font-size: 13px; color: var(--gray-500); line-height: 1.5; margin-bottom: 16px; flex: 1; }
+    .course-footer { display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: 16px; border-top: 1px solid var(--gray-100); }
+    .course-meta { font-size: 12px; color: var(--gray-400); display: flex; align-items: center; gap: 4px; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a href="landing.html" class="sidebar-logo">
+        <div class="sidebar-logo-icon">
+          <i class="ph ph-heartbeat" style="color: white; font-size: 20px;"></i>
+        </div>
+        <div class="sidebar-logo-text">
+          CareFlow<br><small>SIMULATOR</small>
+        </div>
+      </a>
+      <div class="sidebar-section">
+        <div class="sidebar-section-label">Main Menu</div>
+        <ul class="sidebar-nav">
+          <li><a href="student-dashboard.html"><i class="ph ph-squares-four"></i> Dashboard</a></li>
+          <li><a href="courses.html" class="active"><i class="ph ph-books"></i> Learning</a></li>
+          <li><a href="simulation-dashboard.html"><i class="ph ph-hospital"></i> Simulation</a></li>
+          <li><a href="cases.html"><i class="ph ph-stethoscope"></i> Clinical Cases</a></li>
+        </ul>
+      </div>
+      <div class="sidebar-footer">
+        <div class="sidebar-user" onclick="window.location.href='profile.html'">
+          <div class="sidebar-avatar profile-avatar">SA</div>
+          <div class="sidebar-user-info">
+            <div class="sidebar-user-name profile-name">Sarah Ahmed</div>
+            <div class="sidebar-user-role profile-role">Student</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="topbar-title">Learning Center</div>
+        <div class="topbar-actions">
+          <button class="icon-btn" title="Notifications" onclick="window.location.href='notifications.html'"><i class="ph ph-bell"></i></button>
+          <button class="icon-btn" title="Settings" onclick="window.location.href='settings.html'"><i class="ph ph-gear"></i></button>
+          <button class="icon-btn" title="Logout" data-action="logout"><i class="ph ph-sign-out"></i></button>
+        </div>
+      </header>
+      
+      <div class="page-content fade-up">
+        <div class="page-header" style="display: flex; justify-content: space-between; align-items: flex-end;">
+          <div>
+            <h1>All Courses</h1>
+            <p>Expand your clinical knowledge with our interactive modules.</p>
+          </div>
+          <div style="display: flex; gap: 12px;">
+            <select class="form-input" style="padding: 8px 12px; font-size: 13px;">
+              <option>All Categories</option>
+              <option>EHR Systems</option>
+              <option>Pharmacy</option>
+              <option>Radiology</option>
+            </select>
+          </div>
+        </div>
+        
+        <div class="courses-grid">
+          
+          <div class="course-card-lg">
+            <div class="course-thumb-lg" style="background: url('https://images.unsplash.com/photo-1516549655169-df83a0774514?auto=format&fit=crop&w=400&q=80') center/cover;">
+              <div class="course-tag">Required</div>
+            </div>
+            <div class="course-body">
+              <div class="course-title">EHR System Basics</div>
+              <div class="course-desc">Learn the fundamentals of navigating Electronic Health Records, including patient intake and charting.</div>
+              <div class="prog-bar" style="margin-bottom: 16px;"><div class="prog-fill" style="width: 45%;"></div></div>
+              <div class="course-footer">
+                <span class="course-meta"><i class="ph ph-clock"></i> 2h 30m</span>
+                <a href="lesson.html" class="btn btn-primary btn-sm">Resume</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="course-card-lg">
+            <div class="course-thumb-lg" style="background: url('https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=400&q=80') center/cover;">
+            </div>
+            <div class="course-body">
+              <div class="course-title">Mastering LIS</div>
+              <div class="course-desc">A deep dive into Laboratory Information Systems. Order labs, review results, and manage workflows.</div>
+              <div class="course-footer">
+                <span class="course-meta"><i class="ph ph-clock"></i> 3h 15m</span>
+                <a href="course-details.html" class="btn btn-ghost btn-sm">View Course</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="course-card-lg">
+            <div class="course-thumb-lg" style="background: url('https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=400&q=80') center/cover;">
+            </div>
+            <div class="course-body">
+              <div class="course-title">Radiology Workflows (RIS)</div>
+              <div class="course-desc">Understand how imaging orders are processed, scheduled, and resulted in a modern hospital.</div>
+              <div class="course-footer">
+                <span class="course-meta"><i class="ph ph-clock"></i> 1h 45m</span>
+                <a href="course-details.html" class="btn btn-ghost btn-sm">View Course</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="course-card-lg">
+            <div class="course-thumb-lg" style="background: url('https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=400&q=80') center/cover;">
+            </div>
+            <div class="course-body">
+              <div class="course-title">Pharmacy Systems & Safety</div>
+              <div class="course-desc">Medication reconciliation, allergy checking, and safe dispensing practices.</div>
+              <div class="course-footer">
+                <span class="course-meta"><i class="ph ph-clock"></i> 2h 00m</span>
+                <a href="course-details.html" class="btn btn-ghost btn-sm">View Course</a>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

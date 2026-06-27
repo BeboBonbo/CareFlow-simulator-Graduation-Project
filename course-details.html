@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Course Details - CareFlow Simulator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <link rel="stylesheet" href="shared.css" />
+  <style>
+    .course-header {
+      background: var(--blue-900); color: white;
+      padding: 40px 28px; border-radius: 16px; margin-bottom: 24px;
+      position: relative; overflow: hidden;
+    }
+    .course-header::before {
+      content: ''; position: absolute; right: 0; top: 0; bottom: 0; width: 40%;
+      background: linear-gradient(to right, transparent, rgba(30,114,204,0.3));
+      pointer-events: none;
+    }
+    .course-badge {
+      display: inline-flex; padding: 4px 10px; background: rgba(255,255,255,0.1);
+      border-radius: 100px; font-size: 11px; font-weight: 600; text-transform: uppercase;
+      letter-spacing: 0.05em; margin-bottom: 16px;
+    }
+    .course-header h1 {
+      font-family: 'DM Serif Display', serif; font-size: 32px; margin-bottom: 12px;
+    }
+    .course-header p {
+      font-size: 14px; color: var(--blue-100); max-width: 600px; line-height: 1.6; margin-bottom: 24px;
+    }
+    
+    .module-list { display: flex; flex-direction: column; gap: 16px; }
+    .module-item {
+      background: white; border: 1px solid var(--gray-200); border-radius: 12px;
+      overflow: hidden;
+    }
+    .module-header {
+      padding: 16px 20px; background: var(--gray-50); border-bottom: 1px solid var(--gray-200);
+      display: flex; align-items: center; justify-content: space-between; cursor: pointer;
+    }
+    .module-title { font-size: 15px; font-weight: 600; color: var(--gray-800); }
+    .module-meta { font-size: 12px; color: var(--gray-500); }
+    
+    .lesson-list { list-style: none; padding: 8px 0; }
+    .lesson-item {
+      padding: 12px 20px; display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--gray-100); transition: background 0.2s;
+    }
+    .lesson-item:last-child { border-bottom: none; }
+    .lesson-item:hover { background: var(--blue-50); }
+    .lesson-item a { text-decoration: none; color: inherit; display: flex; align-items: center; gap: 12px; flex: 1; }
+    .lesson-icon {
+      width: 28px; height: 28px; border-radius: 50%; background: var(--gray-100);
+      display: flex; align-items: center; justify-content: center; color: var(--gray-500);
+    }
+    .lesson-item.completed .lesson-icon { background: var(--green-100); color: var(--green-600); }
+    .lesson-item.active .lesson-icon { background: var(--blue-100); color: var(--blue-600); }
+    .lesson-title { font-size: 14px; color: var(--gray-700); font-weight: 500; }
+    .lesson-duration { font-size: 12px; color: var(--gray-400); }
+
+    .overview-text { font-size: 14px; color: var(--gray-600); line-height: 1.6; margin-bottom: 20px; }
+    .overview-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .overview-list li { display: flex; gap: 10px; font-size: 14px; color: var(--gray-700); }
+    .overview-list i { color: var(--green-500); margin-top: 3px; }
+  </style>
+</head>
+<body>
+
+  <div class="app-shell">
+    
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <a href="landing.html" class="sidebar-logo">
+        <div class="sidebar-logo-icon">
+          <i class="ph ph-heartbeat" style="color: white; font-size: 20px;"></i>
+        </div>
+        <div class="sidebar-logo-text">
+          CareFlow<br><small>SIMULATOR</small>
+        </div>
+      </a>
+
+      <div class="sidebar-section">
+        <div class="sidebar-section-label">Main Menu</div>
+        <ul class="sidebar-nav">
+          <li><a href="student-dashboard.html"><i class="ph ph-squares-four"></i> Dashboard</a></li>
+          <li><a href="courses.html" class="active"><i class="ph ph-books"></i> Learning</a></li>
+          <li><a href="simulation-dashboard.html"><i class="ph ph-hospital"></i> Simulation</a></li>
+          <li><a href="cases.html"><i class="ph ph-stethoscope"></i> Clinical Cases</a></li>
+          <li><a href="certificates.html"><i class="ph ph-certificate"></i> Certificates</a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <!-- MAIN AREA -->
+    <main class="main-area">
+      
+      <header class="topbar">
+        <a href="courses.html" class="icon-btn" style="border:none;"><i class="ph ph-arrow-left"></i></a>
+        <div class="topbar-title">Course Details</div>
+      </header>
+
+      <div class="page-content">
+        
+        <div class="course-header fade-up">
+          <div class="course-badge">EHR Systems</div>
+          <h1>Electronic Health Records Basics</h1>
+          <p>Learn how to navigate patient records, update medical history, and add doctor notes effectively in a hospital's Electronic Health Record system.</p>
+          <div style="display: flex; gap: 16px;">
+            <a href="lesson.html" class="btn btn-primary"><i class="ph ph-play"></i> Resume Course</a>
+          </div>
+        </div>
+
+        <div class="grid-2 fade-up-d1" style="grid-template-columns: 2fr 1fr; align-items: start;">
+          
+          <!-- LEFT: Modules & Lessons -->
+          <div class="modules-container">
+            <h3 style="font-size: 18px; font-weight: 600; margin-bottom: 16px;">Course Content</h3>
+            
+            <div class="module-list">
+              
+              <!-- Module 1 -->
+              <div class="module-item">
+                <div class="module-header">
+                  <div>
+                    <div class="module-title">Module 1: Introduction to EHR</div>
+                    <div class="module-meta">3 Lessons • 45 mins</div>
+                  </div>
+                  <i class="ph ph-caret-down"></i>
+                </div>
+                <ul class="lesson-list">
+                  <li class="lesson-item completed">
+                    <a href="lesson.html">
+                      <div class="lesson-icon"><i class="ph ph-check"></i></div>
+                      <div class="lesson-title">What is an EHR System?</div>
+                    </a>
+                    <span class="lesson-duration">10:00</span>
+                  </li>
+                  <li class="lesson-item completed">
+                    <a href="lesson.html">
+                      <div class="lesson-icon"><i class="ph ph-check"></i></div>
+                      <div class="lesson-title">Understanding Patient Demographics</div>
+                    </a>
+                    <span class="lesson-duration">15:00</span>
+                  </li>
+                  <li class="lesson-item completed">
+                    <a href="quiz.html">
+                      <div class="lesson-icon"><i class="ph ph-question"></i></div>
+                      <div class="lesson-title">Quiz: EHR Basics</div>
+                    </a>
+                    <span class="lesson-duration">10 Qs</span>
+                  </li>
+                </ul>
+              </div>
+
+              <!-- Module 2 -->
+              <div class="module-item">
+                <div class="module-header">
+                  <div>
+                    <div class="module-title">Module 2: Navigating Patient Records</div>
+                    <div class="module-meta">4 Lessons • 1h 10m</div>
+                  </div>
+                  <i class="ph ph-caret-up"></i>
+                </div>
+                <ul class="lesson-list">
+                  <li class="lesson-item active">
+                    <a href="lesson.html">
+                      <div class="lesson-icon"><i class="ph ph-play"></i></div>
+                      <div class="lesson-title">Locating Patient Medical History</div>
+                    </a>
+                    <span class="lesson-duration">18:00</span>
+                  </li>
+                  <li class="lesson-item">
+                    <a href="lesson.html">
+                      <div class="lesson-icon"><i class="ph ph-lock"></i></div>
+                      <div class="lesson-title">Adding Clinical Notes</div>
+                    </a>
+                    <span class="lesson-duration">22:00</span>
+                  </li>
+                </ul>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- RIGHT: Overview & Progress -->
+          <div style="display: flex; flex-direction: column; gap: 24px;">
+            
+            <div class="card">
+              <div class="card-title">Your Progress</div>
+              <div style="margin: 16px 0;">
+                <div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 500; margin-bottom: 8px;">
+                  <span>45% Completed</span>
+                  <span>3/7 Lessons</span>
+                </div>
+                <div class="prog-bar" style="height: 8px;"><div class="prog-fill" style="width: 45%;"></div></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-title">Course Overview</div>
+              <p class="overview-text">This course provides a comprehensive guide to using Electronic Health Records (EHR) in a clinical setting. It covers essential navigation, data entry, and privacy regulations.</p>
+              
+              <div class="card-label">What you'll learn</div>
+              <ul class="overview-list">
+                <li><i class="ph ph-check-circle"></i> Basic navigation of EHR interfaces.</li>
+                <li><i class="ph ph-check-circle"></i> Updating and managing patient histories.</li>
+                <li><i class="ph ph-check-circle"></i> Inputting and reviewing doctor notes safely.</li>
+                <li><i class="ph ph-check-circle"></i> Understanding HIPAA compliance in software.</li>
+              </ul>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+<script src="app.js"></script>
+</body>
+</html>

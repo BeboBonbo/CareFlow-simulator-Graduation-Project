@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register — CareFlow Simulator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&family=DM+Serif+Display:ital@0;1&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="shared.css">
+  <style>
+    body {
+      background: var(--gray-50);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .reg-wrap {
+      width: 100%;
+      max-width: 520px;
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+    }
+
+    .reg-header {
+      background: linear-gradient(135deg, var(--blue-600), var(--blue-800));
+      padding: 28px 36px 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .reg-header-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .reg-header-text h2 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 20px;
+      color: white;
+    }
+
+    .reg-header-text p {
+      font-size: 12px;
+      color: var(--blue-200);
+      font-weight: 300;
+    }
+
+    /* Step progress */
+    .step-progress {
+      display: flex;
+      align-items: center;
+      padding: 20px 36px 0;
+      gap: 0;
+    }
+
+    .step-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 600;
+      border: 2px solid var(--gray-200);
+      color: var(--gray-400);
+      background: white;
+      flex-shrink: 0;
+      transition: all 0.3s;
+    }
+
+    .step-dot.active {
+      border-color: var(--blue-500);
+      color: var(--blue-600);
+      background: var(--blue-50);
+    }
+
+    .step-dot.done {
+      border-color: var(--blue-500);
+      background: var(--blue-500);
+      color: white;
+    }
+
+    .step-line {
+      flex: 1;
+      height: 2px;
+      background: var(--gray-200);
+      transition: background 0.3s;
+    }
+
+    .step-line.done {
+      background: var(--blue-400);
+    }
+
+    .step-labels {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 28px 0;
+      margin-bottom: 4px;
+    }
+
+    .step-lbl {
+      font-size: 10px;
+      color: var(--gray-400);
+      text-align: center;
+      width: 60px;
+      transition: color 0.3s;
+    }
+
+    .step-lbl.active {
+      color: var(--blue-600);
+      font-weight: 500;
+    }
+
+    .reg-body {
+      padding: 16px 36px 28px;
+    }
+
+    /* Step panels */
+    .reg-step {
+      display: none;
+    }
+
+    .reg-step.active {
+      display: block;
+      animation: fadeUp 0.3s ease;
+    }
+
+    .reg-step-title {
+      font-size: 17px;
+      font-weight: 500;
+      color: var(--gray-800);
+      margin-bottom: 4px;
+    }
+
+    .reg-step-sub {
+      font-size: 13px;
+      color: var(--gray-400);
+      font-weight: 300;
+      margin-bottom: 22px;
+    }
+
+    .reg-nav {
+      display: flex;
+      gap: 10px;
+      margin-top: 24px;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .back-link {
+      font-size: 13px;
+      color: var(--gray-400);
+      cursor: pointer;
+      background: none;
+      border: none;
+      font-family: inherit;
+      padding: 0;
+    }
+
+    .back-link:hover {
+      color: var(--gray-700);
+    }
+
+    .success-screen {
+      text-align: center;
+      padding: 20px 0;
+    }
+
+    .success-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: var(--green-50);
+      border: 2px solid var(--green-100);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 20px;
+    }
+
+    .success-icon svg {
+      width: 28px;
+      height: 28px;
+      color: var(--green-600);
+    }
+
+    .success-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: 24px;
+      color: var(--gray-800);
+      margin-bottom: 10px;
+    }
+
+    .success-sub {
+      font-size: 14px;
+      color: var(--gray-400);
+      font-weight: 300;
+      margin-bottom: 28px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    /* Password Input Additions */
+    .password-input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .password-input-wrapper .form-input {
+      padding-right: 44px;
+    }
+
+    .toggle-password-btn {
+      position: absolute;
+      right: 12px;
+      background: none;
+      border: none;
+      padding: 4px;
+      cursor: pointer;
+      color: var(--gray-400);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.15s;
+    }
+
+    .toggle-password-btn:hover {
+      color: var(--gray-600);
+    }
+
+    .toggle-password-btn:focus-visible {
+      outline: 2px solid var(--blue-500);
+      border-radius: 4px;
+    }
+
+    .toggle-password-btn svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .eye-off-icon {
+      display: none;
+    }
+
+    .password-visible .eye-icon {
+      display: none;
+    }
+
+    .password-visible .eye-off-icon {
+      display: block;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="reg-wrap fade-up">
+    <div class="reg-header">
+      <div class="reg-header-logo">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+          <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+        </svg>
+      </div>
+      <div class="reg-header-text">
+        <h2>Create your account</h2>
+        <p>CareFlow Simulator — Clinical Training Platform</p>
+      </div>
+    </div>
+
+    <!-- Step progress indicator -->
+    <div class="step-progress">
+      <div class="step-dot active" id="sdot-1">1</div>
+      <div class="step-line" id="sline-1"></div>
+      <div class="step-dot" id="sdot-2">2</div>
+      <div class="step-line" id="sline-2"></div>
+      <div class="step-dot" id="sdot-3">3</div>
+    </div>
+    <div class="step-labels">
+      <span class="step-lbl active" id="slbl-1">Personal</span>
+      <span class="step-lbl" id="slbl-2">Institution</span>
+      <span class="step-lbl" id="slbl-3">Security</span>
+    </div>
+
+    <div class="reg-body">
+
+      <!-- Step 1: Personal Info -->
+      <div class="reg-step active" id="step-1">
+        <div class="reg-step-title">Personal Information</div>
+        <div class="reg-step-sub">Tell us about yourself</div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">First Name</label>
+            <input type="text" id="regFirstName" class="form-input" placeholder="firstName">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Last Name</label>
+            <input type="text" id="regLastName" class="form-input" placeholder="lastName">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <input type="email" id="regEmail" class="form-input" placeholder="emailAddress">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Role</label>
+          <select id="regRole" class="form-select">
+            <option>Student</option>
+            <option>Instructor</option>
+          </select>
+          <span class="form-hint">Admin accounts are provisioned by your institution</span>
+        </div>
+
+        <div class="reg-nav">
+          <a href="login.html" class="back-link">← Back to login</a>
+          <button class="btn btn-primary" onclick="goStep(2)">
+            Continue
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="9 18 15 12 9 6" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 2: Institution -->
+      <div class="reg-step" id="step-2">
+        <div class="reg-step-title">Academic Institution</div>
+        <div class="reg-step-sub">Where are you studying or teaching?</div>
+
+        <div class="form-group">
+          <label class="form-label">University / Institution</label>
+          <input type="text" id="regInstitution" class="form-input" placeholder="e.g. Cairo University">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Program</label>
+          <select class="form-select">
+            <option>Health Informatics</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Academic Year</label>
+          <select class="form-select">
+            <option>1st Year</option>
+            <option>2nd Year</option>
+            <option>3rd Year</option>
+            <option>4th Year</option>
+            <option>5th Year</option>
+            <option>Postgraduate / Resident</option>
+            <option>Faculty</option>
+          </select>
+        </div>
+
+        <div class="reg-nav">
+          <button class="back-link" onclick="goStep(1)">← Back</button>
+          <button class="btn btn-primary" onclick="goStep(3)">
+            Continue
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="9 18 15 12 9 6" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 3: Security -->
+      <div class="reg-step" id="step-3">
+        <div class="reg-step-title">Set a Password</div>
+        <div class="reg-step-sub">Make it strong — you're protecting patient data</div>
+
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <div class="password-input-wrapper">
+            <input type="password" id="regPassword" class="form-input" placeholder="Min. 8 characters" required minlength="8" aria-label="Password">
+            <button type="button" class="toggle-password-btn" aria-label="Show password" onclick="togglePasswordVisibility('regPassword', this)">
+              <svg class="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+              <svg class="eye-off-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                <line x1="1" y1="1" x2="23" y2="23"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Confirm Password</label>
+          <div class="password-input-wrapper">
+            <input type="password" id="regConfirmPassword" class="form-input" placeholder="Repeat password" required minlength="8" aria-label="Confirm Password">
+            <button type="button" class="toggle-password-btn" aria-label="Show password" onclick="togglePasswordVisibility('regConfirmPassword', this)">
+              <svg class="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+              <svg class="eye-off-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                <line x1="1" y1="1" x2="23" y2="23"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div
+          style="display:flex;gap:10px;align-items:flex-start;padding:12px 14px;background:var(--blue-50);border-radius:9px;border:1px solid var(--blue-100);font-size:12px;color:var(--blue-700);margin-bottom:4px;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            style="flex-shrink:0;margin-top:1px">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="8" x2="12" y2="12" />
+            <line x1="12" y1="16" x2="12.01" y2="16" />
+          </svg>
+          By registering you agree to our Terms of Service and Privacy Policy. Your data is handled under
+          HIPAA-compliant standards.
+        </div>
+
+        <div class="reg-nav">
+          <button class="back-link" onclick="goStep(2)">← Back</button>
+          <button id="regBtn" class="btn btn-primary" onclick="handleRegister()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+            Create Account
+          </button>
+        </div>
+      </div>
+
+      <!-- Success screen -->
+      <div class="reg-step" id="step-4">
+        <div class="success-screen">
+          <div class="success-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+          </div>
+          <div class="success-title">Account Created!</div>
+          <p class="success-sub">Welcome to CareFlow Simulator. Your clinical training journey starts now.</p>
+          <a href="student-dashboard.html" class="btn btn-primary btn-full" style="justify-content:center;">
+            Enter Your Dashboard →
+          </a>
+          <div style="margin-top:14px;font-size:12px;color:var(--gray-400)">
+            Already have a different account? <a href="login.html"
+              style="color:var(--blue-500);text-decoration:none">Sign in</a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    function togglePasswordVisibility(inputId, btn) {
+      const input = document.getElementById(inputId);
+      if (input.type === 'password') {
+        input.type = 'text';
+        btn.classList.add('password-visible');
+        btn.setAttribute('aria-label', 'Hide password');
+      } else {
+        input.type = 'password';
+        btn.classList.remove('password-visible');
+        btn.setAttribute('aria-label', 'Show password');
+      }
+    }
+
+    function goStep(n) {
+      // hide all
+      document.querySelectorAll('.reg-step').forEach(s => s.classList.remove('active'));
+      document.getElementById('step-' + n).classList.add('active');
+      // update dots
+      for (let i = 1; i <= 3; i++) {
+        const dot = document.getElementById('sdot-' + i);
+        const lbl = document.getElementById('slbl-' + i);
+        const line = document.getElementById('sline-' + i);
+        dot.classList.remove('active', 'done');
+        if (lbl) lbl.classList.remove('active');
+        if (i < n) { dot.classList.add('done'); dot.innerHTML = '✓'; if (line) line.classList.add('done'); }
+        else if (i === n) { dot.classList.add('active'); dot.innerHTML = i; if (lbl) lbl.classList.add('active'); }
+        else { dot.innerHTML = i; if (line) line.classList.remove('done'); }
+      }
+    }
+    // Pre-fill role from URL param
+    const roleParam = new URLSearchParams(location.search).get('role');
+    if (roleParam) {
+      const sel = document.querySelector('.form-select');
+      const options = ['student', 'instructor'];
+      const idx = options.indexOf(roleParam);
+      if (idx > -1) sel.selectedIndex = idx;
+    }
+
+    function handleRegister() {
+      const inputs = {
+        firstName: document.getElementById('regFirstName'),
+        lastName: document.getElementById('regLastName'),
+        email: document.getElementById('regEmail'),
+        institution: document.getElementById('regInstitution'),
+        password: document.getElementById('regPassword'),
+        confirmPassword: document.getElementById('regConfirmPassword')
+      };
+      
+      const role = document.getElementById('regRole').value;
+      const btn = document.getElementById('regBtn');
+
+      // Clear previous validation
+      Object.values(inputs).forEach(input => input.classList.remove('invalid'));
+
+      // Validate required fields
+      let hasError = false;
+      const required = ['firstName', 'lastName', 'email', 'institution', 'password'];
+      required.forEach(field => {
+        if (!inputs[field].value.trim()) {
+          inputs[field].classList.add('invalid');
+          hasError = true;
+        }
+      });
+
+      if (hasError) {
+        showToast('Please fill in all required fields.', 'error');
+        return;
+      }
+
+      if (inputs.password.value.length < 8) {
+        inputs.password.classList.add('invalid');
+        showToast('Password must be at least 8 characters long.', 'error');
+        return;
+      }
+
+      if (inputs.password.value !== inputs.confirmPassword.value) {
+        inputs.password.classList.add('invalid');
+        inputs.confirmPassword.classList.add('invalid');
+        showToast('Passwords do not match.', 'error');
+        return;
+      }
+
+      setButtonLoading(btn, true, btn.innerHTML);
+
+      setTimeout(() => {
+        const userData = {
+          firstName: inputs.firstName.value.trim(),
+          lastName: inputs.lastName.value.trim(),
+          email: inputs.email.value.trim(),
+          role: role,
+          institution: inputs.institution.value.trim(),
+          password: inputs.password.value
+        };
+
+        const result = registerNewUser(userData);
+        if (result.success) {
+          // Simulate auto-login on register
+          loginUser(userData.email, userData.password);
+
+          // Update success screen link
+          const dashLink = document.querySelector('#step-4 a.btn-primary');
+          if (dashLink) {
+            dashLink.href = role === 'Instructor' ? 'instructor-dashboard.html' : 'student-dashboard.html';
+          }
+          goStep(4);
+        } else {
+          inputs.email.classList.add('invalid');
+          showToast(result.message, 'error');
+        }
+        setButtonLoading(btn, false);
+      }, 800);
+    }
+  </script>
+  <script src="app.js"></script>
+</body>
+
+</html>

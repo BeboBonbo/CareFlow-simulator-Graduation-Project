@@ -1,0 +1,30 @@
+{
+  "model_name": "RandomForestClassifier",
+  "n_samples": 1200,
+  "test_accuracy": 0.6917,
+  "weighted_f1": 0.6932,
+  "cv_mean_accuracy": 0.6813,
+  "cv_std": 0.0166,
+  "confusion_matrix": [
+    [
+      57,
+      19,
+      12
+    ],
+    [
+      5,
+      69,
+      18
+    ],
+    [
+      13,
+      7,
+      40
+    ]
+  ],
+  "classes": [
+    "acceptable",
+    "correct",
+    "dangerous"
+  ]
+}

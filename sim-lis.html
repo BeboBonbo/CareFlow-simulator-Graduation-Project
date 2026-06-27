@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LIS System Simulation - CareFlow Simulator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <link rel="stylesheet" href="shared.css" />
+  <style>
+    .system-nav {
+      height: 50px; background: #020617; color: white; display: flex; align-items: center; padding: 0 20px;
+      gap: 16px; font-size: 13px;
+    }
+    .system-logo { font-weight: 700; color: #f472b6; letter-spacing: 1px; margin-right: 20px; }
+    
+    .layout-wrapper { display: flex; height: calc(100vh - 50px); background: #f8fafc; }
+    
+    .lis-sidebar {
+      width: 260px; background: #1e293b; color: white; display: flex; flex-direction: column;
+    }
+    .lis-menu-item {
+      padding: 12px 20px; font-size: 13px; color: #cbd5e1; display: flex; align-items: center; gap: 10px;
+      cursor: pointer; transition: background 0.2s; border-left: 3px solid transparent;
+    }
+    .lis-menu-item:hover { background: #334155; color: white; }
+    .lis-menu-item.active { background: #0f172a; color: #f472b6; border-left-color: #f472b6; }
+    
+    .lis-main { flex: 1; padding: 24px; overflow-y: auto; }
+    
+    .alert-banner {
+      background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px;
+    }
+    .alert-text { color: #dc2626; font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 8px; }
+    
+    .card-box { background: white; border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden; margin-bottom: 24px; }
+    .card-header { background: #f8fafc; padding: 16px; border-bottom: 1px solid #e2e8f0; font-weight: 600; font-size: 14px; }
+    
+    .lis-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; }
+    .lis-table th { padding: 12px 16px; background: #f1f5f9; color: #475569; font-weight: 600; border-bottom: 1px solid #e2e8f0; }
+    .lis-table td { padding: 12px 16px; border-bottom: 1px solid #f1f5f9; color: #334155; }
+    .lis-table tr:hover td { background: #f8fafc; }
+    
+    .badge-stat { padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+    .bg-yellow { background: #fef08a; color: #a16207; }
+    .bg-green { background: #bbf7d0; color: #166534; }
+    .bg-red { background: #fecaca; color: #991b1b; }
+  </style>
+</head>
+<body>
+
+  <div class="system-nav">
+    <a href="simulation-dashboard.html" style="color: white; text-decoration: none;"><i class="ph ph-arrow-left"></i> Exit</a>
+    <div class="system-logo">LabCore LIS v2.1</div>
+    <div style="margin-left: auto;">Technician: M. Davis</div>
+  </div>
+
+  <div class="layout-wrapper">
+    
+    <div class="lis-sidebar">
+      <div style="padding: 20px; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #64748b; border-bottom: 1px solid #334155; margin-bottom: 8px;">Workspace</div>
+      <div class="lis-menu-item active"><i class="ph ph-list-dashes"></i> Pending Requests</div>
+      <div class="lis-menu-item"><i class="ph ph-test-tube"></i> Result Entry</div>
+      <div class="lis-menu-item"><i class="ph ph-check-square"></i> Verification Queue</div>
+      <div class="lis-menu-item"><i class="ph ph-warning-octagon"></i> Critical Results <span style="background: #ef4444; color: white; padding: 2px 6px; border-radius: 10px; font-size: 10px; margin-left: auto;">1</span></div>
+    </div>
+
+    <div class="lis-main">
+      
+      <div class="alert-banner">
+        <div class="alert-text"><i class="ph ph-warning-circle" style="font-size: 18px;"></i> CRITICAL ALERT: Potassium level 6.2 mEq/L detected for Patient MRN: 102-445. Requires immediate physician notification.</div>
+        <button class="btn btn-sm" style="background: white; border: 1px solid #fecaca; color: #dc2626;">Acknowledge</button>
+      </div>
+
+      <div class="card-box">
+        <div class="card-header">Pending Laboratory Requests</div>
+        <table class="lis-table">
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Patient MRN</th>
+              <th>Test Name</th>
+              <th>Priority</th>
+              <th>Collection Time</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>ORD-8842</td>
+              <td>984-210</td>
+              <td>Lipid Panel</td>
+              <td>Routine</td>
+              <td>08:15 AM</td>
+              <td><span class="badge-stat bg-yellow">Sample Received</span></td>
+              <td><button style="border: 1px solid #cbd5e1; background: white; padding: 4px 12px; border-radius: 4px; cursor: pointer; font-size: 12px;">Enter Results</button></td>
+            </tr>
+            <tr>
+              <td>ORD-8843</td>
+              <td>984-210</td>
+              <td>Complete Blood Count (CBC)</td>
+              <td>Routine</td>
+              <td>08:15 AM</td>
+              <td><span class="badge-stat bg-yellow">Sample Received</span></td>
+              <td><button style="border: 1px solid #cbd5e1; background: white; padding: 4px 12px; border-radius: 4px; cursor: pointer; font-size: 12px;">Enter Results</button></td>
+            </tr>
+            <tr>
+              <td>ORD-8845</td>
+              <td>102-445</td>
+              <td>Basic Metabolic Panel (BMP)</td>
+              <td>STAT</td>
+              <td>09:30 AM</td>
+              <td><span class="badge-stat bg-green">Analyzing</span></td>
+              <td><button style="border: 1px solid #cbd5e1; background: #f1f5f9; padding: 4px 12px; border-radius: 4px; font-size: 12px;" disabled>Processing...</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Result Entry Mockup -->
+      <div class="card-box">
+        <div class="card-header" style="display: flex; justify-content: space-between;">
+          Result Entry: Lipid Panel (ORD-8842)
+          <span style="color: #64748b; font-weight: 400;">Patient: Doe, Johnathan</span>
+        </div>
+        <div style="padding: 20px;">
+          <table class="lis-table" style="border: 1px solid #e2e8f0;">
+            <thead style="background: #f8fafc;">
+              <tr>
+                <th>Analyte</th>
+                <th>Result Value</th>
+                <th>Unit</th>
+                <th>Reference Range</th>
+                <th>Flag</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Total Cholesterol</td>
+                <td><input type="text" value="210" style="width: 80px; padding: 4px; border: 1px solid #cbd5e1; border-radius: 4px;"></td>
+                <td>mg/dL</td>
+                <td>< 200</td>
+                <td><span style="color: #ea580c; font-weight: 600;">H</span></td>
+              </tr>
+              <tr>
+                <td>Triglycerides</td>
+                <td><input type="text" value="155" style="width: 80px; padding: 4px; border: 1px solid #cbd5e1; border-radius: 4px;"></td>
+                <td>mg/dL</td>
+                <td>< 150</td>
+                <td><span style="color: #ea580c; font-weight: 600;">H</span></td>
+              </tr>
+              <tr>
+                <td>HDL Cholesterol</td>
+                <td><input type="text" value="45" style="width: 80px; padding: 4px; border: 1px solid #cbd5e1; border-radius: 4px;"></td>
+                <td>mg/dL</td>
+                <td>> 40</td>
+                <td></td>
+              </tr>
+              <tr>
+                <td>LDL Cholesterol (Calc)</td>
+                <td><input type="text" value="134" style="width: 80px; padding: 4px; border: 1px solid #cbd5e1; border-radius: 4px;"></td>
+                <td>mg/dL</td>
+                <td>< 100</td>
+                <td><span style="color: #ea580c; font-weight: 600;">H</span></td>
+              </tr>
+            </tbody>
+          </table>
+          <div style="margin-top: 20px; display: flex; justify-content: flex-end; gap: 12px;">
+            <button style="padding: 8px 16px; border: 1px solid #cbd5e1; background: white; border-radius: 6px; cursor: pointer;">Save Draft</button>
+            <button style="padding: 8px 16px; border: none; background: #0ea5e9; color: white; border-radius: 6px; cursor: pointer;">Verify & Send to EHR</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Case Results - CareFlow Simulator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <link rel="stylesheet" href="shared.css" />
+  <style>
+    body { background: var(--gray-50); }
+    .results-container {
+      max-width: 800px; margin: 40px auto;
+    }
+    
+    .score-card {
+      background: white; border-radius: 16px; padding: 40px;
+      text-align: center; border: 1px solid var(--gray-200);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.03); margin-bottom: 24px;
+      position: relative; overflow: hidden;
+    }
+    .score-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 6px;
+      background: var(--yellow-500); /* Dynamic based on score */
+    }
+
+    .score-circle {
+      width: 120px; height: 120px; border-radius: 50%;
+      border: 8px solid var(--yellow-400); margin: 0 auto 20px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'DM Serif Display', serif; font-size: 40px; color: var(--gray-800);
+    }
+    
+    .score-title { font-size: 24px; font-weight: 600; color: var(--gray-800); margin-bottom: 8px; }
+    .score-desc { font-size: 14px; color: var(--gray-600); max-width: 400px; margin: 0 auto; }
+
+    .analysis-card {
+      background: white; border-radius: 16px; padding: 32px;
+      border: 1px solid var(--gray-200); margin-bottom: 24px;
+    }
+    .analysis-title { font-size: 18px; font-weight: 600; margin-bottom: 20px; display: flex; align-items: center; gap: 8px; }
+    
+    .mistake-list { list-style: none; display: flex; flex-direction: column; gap: 16px; }
+    .mistake-item {
+      padding: 16px; border-radius: 12px; background: var(--red-50); border: 1px solid #fecaca;
+      display: flex; gap: 16px; align-items: flex-start;
+    }
+    .mistake-icon { color: var(--red-600); font-size: 20px; margin-top: 2px; }
+    .mistake-content h4 { font-size: 14px; font-weight: 600; color: var(--red-800); margin-bottom: 4px; }
+    .mistake-content p { font-size: 13px; color: var(--red-700); line-height: 1.5; }
+    .mistake-fix { margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(220,38,38,0.2); font-size: 13px; color: var(--gray-800); display: flex; gap: 8px; }
+
+    .success-item {
+      padding: 16px; border-radius: 12px; background: var(--green-50); border: 1px solid var(--green-200);
+      display: flex; gap: 16px; align-items: flex-start; margin-bottom: 16px;
+    }
+    .success-item .mistake-icon { color: var(--green-600); }
+    .success-item h4 { font-size: 14px; font-weight: 600; color: var(--green-800); margin-bottom: 4px; }
+
+    .actions-row { display: flex; gap: 16px; justify-content: center; margin-top: 32px; }
+
+  </style>
+</head>
+<body>
+
+  <nav class="public-nav" style="position: static; border-bottom: 1px solid var(--gray-200);">
+    <a href="cases.html" class="nav-logo">
+      <i class="ph ph-arrow-left" style="font-size: 20px; color: var(--gray-600);"></i>
+      <span style="font-size: 14px; font-weight: 500; color: var(--gray-600); margin-left: 8px;">Back to Cases</span>
+    </a>
+    <div style="font-weight: 500; color: var(--gray-800);">Simulation Results</div>
+    <div style="width: 80px;"></div>
+  </nav>
+
+  <div class="results-container fade-up">
+    
+    <!-- Final Score -->
+    <div class="score-card">
+      <div class="score-circle">75</div>
+      <h2 class="score-title">Good Effort, but room for improvement.</h2>
+      <p class="score-desc">You completed Case #C-1088 (Routine Blood Work) in 04:23. You missed a few critical steps in the workflow.</p>
+    </div>
+
+    <!-- AI Analysis -->
+    <div class="analysis-card fade-up-d1">
+      <div class="analysis-title"><i class="ph ph-robot" style="color: var(--blue-600);"></i> AI Feedback & Analysis</div>
+      
+      <div class="success-item">
+        <i class="ph ph-check-circle mistake-icon"></i>
+        <div>
+          <h4>Ordered correct test</h4>
+          <p style="font-size: 13px; color: var(--green-700);">You correctly identified and ordered the Lipid Panel via CPOE.</p>
+        </div>
+      </div>
+
+      <ul class="mistake-list">
+        <li class="mistake-item">
+          <i class="ph ph-x-circle mistake-icon"></i>
+          <div class="mistake-content">
+            <h4>Missed secondary test</h4>
+            <p>The patient's chief complaint also requested a Complete Blood Count (CBC), which was not ordered in the EHR.</p>
+            <div class="mistake-fix">
+              <i class="ph ph-lightbulb" style="color: var(--yellow-500);"></i>
+              <span><strong>Recommendation:</strong> Always cross-reference the physician's notes with your orders before sending to LIS.</span>
+            </div>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Recommended Content -->
+    <div class="card fade-up-d2">
+      <div class="card-title">Recommended Review Material</div>
+      <div style="display: flex; gap: 16px; margin-top: 16px; align-items: center; padding: 12px; border: 1px solid var(--gray-200); border-radius: 12px;">
+        <div style="width: 50px; height: 50px; background: var(--blue-100); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: var(--blue-600);"><i class="ph ph-video-camera" style="font-size: 24px;"></i></div>
+        <div style="flex: 1;">
+          <div style="font-weight: 500; font-size: 14px;">EHR Order Entry (CPOE) Best Practices</div>
+          <div style="font-size: 12px; color: var(--gray-500);">Module 3 • 12 mins</div>
+        </div>
+        <a href="lesson.html" class="btn btn-ghost btn-sm">Watch Video</a>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="actions-row fade-up-d3">
+      <a href="active-case.html" class="btn btn-ghost"><i class="ph ph-arrow-counter-clockwise"></i> Replay Case</a>
+      <a href="cases.html" class="btn btn-primary">Next Case <i class="ph ph-arrow-right"></i></a>
+    </div>
+
+  </div>
+
+<script src="app.js"></script>
+</body>
+</html>
